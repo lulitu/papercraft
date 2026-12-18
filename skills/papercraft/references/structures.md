@@ -11,6 +11,10 @@ the things it suits. The constructors take YOUR outline and YOUR print and retur
 construction; none of them draws a subject. Choose the type from the thing's shape and from how the camera sees it;
 the silhouette, print and colour come from your brief.
 
+For a [supplied or generated 3D model](media-generation.md), compare the front, side and back at the shot's scale.
+Find the few planes that carry its silhouette, then use the table below for each moving part. Check both the
+flat stack and the opened form before adding print detail.
+
 The sampler page `assets/templates/popup-3d/structures.html` shows the types below in plain placeholder outlines,
 each named on the page (click to fold the page flat and watch each one rise); the laminated cutout and the stepped
 relief are not in it. Read its `structures.js` for the calls.
@@ -180,7 +184,9 @@ chosen from the environment (`motion.md` section 12).
 
 ## 10. Composing types
 
-Worlds are compositions. These show how the types combine; your world composes its own:
+In [the mountain sequence](../assets/gallery/motion/peak.webp) a whole piece of scenery becomes a prop.
+Group every attached tree and flower under the moving platform and finish the exposed underside. Here are
+three more ways to combine the types.
 
 - **A lighthouse on a rock:** a 10-sided prism (a flat lid) on a V-folded rock outcrop, a crossed lamp on the lid
   with lit panes, a platform gallery round it, the sea printed with foam.

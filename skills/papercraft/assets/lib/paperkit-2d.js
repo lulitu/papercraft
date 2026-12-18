@@ -529,6 +529,19 @@ function applyTooth(g, W, H, a) {
 let _onPrint = null;
 export function onPrint(fn) { _onPrint = fn; }
 
+export const PAPER_SERIF = "Georgia, 'Times New Roman', 'Geeza Pro', 'SF Arabic', 'Amiri', 'Cairo', serif";
+
+/** Detect RTL lettering, including in a mixed label. Digits and punctuation alone have no direction here. */
+export function isRtlText(text) {
+  return /(?=\p{Letter})[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u{1ee00}-\u{1eeff}]/u.test(String(text ?? ''));
+}
+
+// Use the first letter or direction mark for the base direction. Canvas handles shaping and bidi runs.
+function labelDirection(text) {
+  const first = String(text).match(/[\p{Letter}\u200e\u200f]/u)?.[0];
+  return first === '\u200f' || isRtlText(first) ? 'rtl' : 'ltr';
+}
+
 export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed = 1, paint = null, maxPx = 2048, bleed = null, tooth = 0.45, effects = 1, holes = null } = {}) {
   const t0 = performance.now();
   // effects: 0 = layers print flat (no lip / shadow / shade / cut edge): for pieces the lens blurs anyway (far, near)
@@ -548,7 +561,7 @@ export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed =
   // framing, where the hero is ~3.6 units) times the depth multiplier, converted to print pixels
   const depthPx = (k = 1) => Math.max(1.2 * scale, Math.min(16 * scale, 0.1 * ppu * k));
   const P = {
-    g, r, box, px, pts, U,
+    g, r, box, px, ppu, pts, U,
     clip() { g.save(); tracePath(g, pts); g.clip(); },
     unclip() { g.restore(); },
     fill(color) { g.fillStyle = color; g.fillRect(box.x0 - 1, box.y0 - 1, box.w + 2, box.h + 2); },
@@ -626,6 +639,27 @@ export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed =
     },
     /** Any extra drawing in shape units: P.draw(g => { ... }). Flat print: no layer effects. */
     draw(fn) { g.save(); fn(g, P); g.restore(); },
+    /** Upright lettering, with size and maxWidth in shape units. Use layer for a raised paper label. */
+    text(value, x, y, { size = 0.18 * U, font = PAPER_SERIF, weight = 600, italic = false, color = '#3a291c',
+      align = 'center', baseline = 'middle', dir = 'auto', maxWidth = null, layer = false, ...opts } = {}) {
+      const s = String(value ?? '');
+      if (!s || !(size > 0)) return;
+      const draw = ctx => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1 / ppu, -1 / ppu);
+        ctx.font = (italic ? 'italic ' : '') + (weight ? weight + ' ' : '') + (size * ppu) + 'px ' + font;
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = baseline;
+        ctx.direction = dir === 'auto' ? labelDirection(s) : dir;
+        if (maxWidth == null) ctx.fillText(s, 0, 0);
+        else ctx.fillText(s, 0, 0, maxWidth * ppu);
+        ctx.restore();
+      };
+      if (layer) P.layer(draw, color, { depth: 0.35, lip: 0.35, shade: 0.4, ...opts });
+      else draw(g);
+    },
     /**
      * One cut-paper layer laid on the print (see "applique" above). shape: a Path2D or an outline [[x, y], ...] in
      * shape units filled with `color`, or a function (g, P) that FILLS the part itself (several fills, transforms,
@@ -670,7 +704,23 @@ export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed =
       const proxy = new Proxy(mg, {
         get(t, k) {
           if (k === 'fill' || k === 'fillRect') return (...a) => { t[k](...a); flush(mode); };
-          if (k === 'stroke' || k === 'strokeRect' || k === 'fillText' || k === 'drawImage') return (...a) => { t[k](...a); flush('print'); };
+          if (k === 'fillText' || k === 'strokeText') return (text, x, y, ...rest) => {
+            // Undo the card's y reflection at the anchor unless the painter already did. Leave the
+            // native font, stroke width and maxWidth in the same units, including across save/restore.
+            const m = t.getTransform();
+            t.save();
+            try {
+              if (m.a * m.d - m.b * m.c < 0) {
+                t.translate(x, y);
+                t.scale(1, -1);
+                x = y = 0;
+              }
+              if (t.direction === 'inherit') t.direction = labelDirection(text);
+              t[k](text, x, y, ...rest);
+            } finally { t.restore(); }
+            flush('print');
+          };
+          if (k === 'stroke' || k === 'strokeRect' || k === 'drawImage') return (...a) => { t[k](...a); flush('print'); };
           const v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
         },
         set(t, k, v) { t[k] = v; return true; },

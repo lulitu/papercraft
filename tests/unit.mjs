@@ -94,6 +94,12 @@ test('validateOutline catches self-intersections, NaN, and degenerate polygons',
   assert.equal(P2.validateOutline(linePoly).ok, false);
 });
 
+test('paper lettering detects Arabic and Hebrew in mixed labels without treating digits as letters', () => {
+  for (const s of ['واحة الورق', 'Papercraft 2026 - مكتبة السماء', 'שלום', 'کاغذ']) assert.ok(P2.isRtlText(s));
+  for (const s of ['Countryside Bakery', '١٢٣، 45', '桜', '', null]) assert.equal(P2.isRtlText(s), false);
+  assert.ok(P2.PAPER_SERIF.includes('Amiri'));
+});
+
 console.log('=== 2. paper-motion.js ===');
 test('FlapSpring meets rise overshoot & settle acceptance bands', () => {
   const f = new PM.FlapSpring({ p: 0, size: 0.4 });

@@ -1,4 +1,4 @@
-# Gallery: five briefs, five worlds, one style
+# Gallery of paper worlds, studies and transitions
 
 Read this when: starting any world (after reading the brief, before writing the paper spec), when the user gives you
 references, or when your world starts to look like the template's example.
@@ -12,11 +12,13 @@ things:
 - **The range.** The same style makes five worlds that share no palette, no ground, no buildings and no weather. Only
   the way things are built, printed, lit, framed and moved stays the same (section 8).
 
-`assets/gallery/range/` holds sixteen more frames of other subjects and other kinds of work in the same craft (a
-reef, a station deck, a rainy city, an interior, a page UI, a figure sheet, a material close-up): section 9. Those
-are generated direction frames, not builds.
+Open [the album](../assets/gallery/index.html) locally to browse all three collections. **Worlds** pairs each
+game scene with a close-up. **Studies** covers fourteen concept images and two working examples (section 9).
+**Motion** has [six transitions](#10-paper-in-motion) with stills and clips from rendered 3D films (section 10).
+Look at one relevant example at a time. A still of a half-open structure can answer a geometry question that
+a view of the completed scene leaves open.
 
-They are not a menu. Never move a gallery world's colours, kinds or layout into a different brief. The small figure in
+Keep the subjects, colours and layouts in their own worlds. The small figure in
 a straw hat is that game's player: design your own (`mechanisms.md` section 12). The palettes below were measured on
 the frames with `scripts/measure.py`, so they show how authored colours land under the light and grade. Your own come
 from your brief (`palettes.md` section 3).
@@ -211,35 +213,98 @@ None of it is in the gallery. Only the method is.
 - the leading line, the structures and the prints;
 - the light's colour, and which life lives there.
 
-## 9. The range: sixteen frames beyond the game (`assets/gallery/range/`)
+## 9. Studies beyond the game
 
-The five worlds above are all countryside, by day but for one snow night. These frames show the same craft carrying
-other subjects, other light and other kinds of work. They were made with an image tool from this skill's style
-description with the game's stills attached as style inputs (`image-gen.md` section 4), and kept only where the pieces
-read as thin printed cards. They are direction frames, not builds:
+Look for a reference that solves one problem in the brief. A city at night might borrow the lamp spacing
+of the harbour and the contrast of the mine. Invent the city's own buildings, ornament and palette.
 
-- **Use them** to see how far the style reaches before you write a spec, as examples of what a good direction frame
-  looks like, and as an extra style input beside the game's stills when your brief is near one of them (a night
-  frame, an interior, a page).
-- **Do not use them** as the quality bar of a finished build (they are idealised; the game's stills are what a build
-  reaches), as content (no piece, layout or palette moves into your brief), or to calibrate gates (`measure.py`'s
-  ranges come from the game's frames).
+**Two working examples.** The [railway](../assets/gallery/range/railway-rising.jpg) is a widescreen render
+of a moving three.js scene. Read the gap in the rails just ahead of the engine and follow the same fold
+in section 10. The [paper interface](../assets/gallery/range/paper-ui.jpg) is a browser capture. Open
+[the local album](../assets/gallery/index.html) to try the controls. Its live labels, printed rules, mounted
+pictures and pressed states are in `album.css` and `album.js` alongside the page.
 
-| Frame | What it shows | Where the image tool drifted from card (do not build these) |
+**Fourteen concept images.** These used an image tool with the game stills as craft references. They help
+with direction. The right column identifies details that need translating into physical cards. For look checks
+and measurement use the game captures above. For permitted image inputs see [the image guide](image-gen.md)
+section 4.
+
+| Frame | What to study | What to change in a build |
 |---|---|---|
-| `railway-rising.jpg` | a world mid-rise: the page still a pencil print ahead of the subject, cards caught half-up with their kraft backs showing, everything behind it standing | the half-risen cards lean on a strut instead of turning on a base hinge |
-| `harbour-dusk.jpg` | dusk: lit window panes, lamp pools on the printed quay, boats as cards standing in slots on printed water | the quay's kerb stones are small blocks |
-| `night-country.jpg` | a whole map at night from a high wide camera: a lit line through dark land, hills as flat layered cards | the bridge reads as one modelled solid |
-| `reef.jpg` | no buildings at all: crossed corals and kelp, fish as cards on thin stalks, printed sand ripples, a cool key | the boat's hull and the tube sponge are modelled |
-| `space-station.jpg` | a dark printed deck with panel lines, modules and tanks, a catwalk that is built ground, warm practicals in a cool light | the modules are round cylinders (a build folds many-sided prisms), the pipes are modelled |
-| `city-rain-night.jpg` | a night street: folded-box buildings with lit shop fronts, flat card people and cars, paper rain streaks | the wet reflections look glossy; in paper they are printed streaks on a matte ground |
-| `fairground-dusk.jpg` | movers: a wheel as one flat card disc, a carousel as a prism, striped tents, bunting and lantern strings | none worth noting |
-| `castle-village.jpg` | a landmark on a stepped hill of stacked layers, a built drawbridge over a printed moat, small scenes of card people | the castle walls are thicker than card |
-| `jungle-ruin.jpg` | dense planting of crossed cards, a stepped pyramid of stacked layers, a waterfall as printed cards | the ruin's wall stones have thickness |
-| `volcano-island.jpg` | a landmark as four layered flats, printed lava and sea, smoke as paper discs with a printed spiral | none worth noting |
-| `bakery-interior.jpg` | an interior: a room with no ceiling, its back walls two large printed cards, furniture as folded boxes | none worth noting |
-| `crystal-mine.jpg` | a world lit by its own pieces: glowing crossed crystals and lanterns, coloured pools on a dark ground | the rock walls read as torn layered sheets |
-| `canal-town.jpg` | water as streets: canals printed into the page, footbridges that are built ground, boats in slots | the bridges' balustrades are modelled |
-| `paper-ui.jpg` | a page UI, flat and frontal: a cream sheet, a neatline, a printed band with a torn edge, raised cards, a raised and a pressed button, cut-paper icons, blank rules where the text goes | the cards' edges are soft and embossed; a build cuts them crisp with a short shadow (`paper-ui.md`) |
-| `figure-sheet.jpg` | a figure designed as its parts, each from the front, the side and the back, ready to be built as cards (`image-gen.md` section 6) | none worth noting |
-| `material-close.jpg` | the material at macro distance: card thickness at the cut edge, the dark line and the lit highlight, the layered print, hinge tabs, fibre, a coloured shadow | none worth noting |
+| [harbour-dusk.jpg](../assets/gallery/range/harbour-dusk.jpg) | dusk: lit window panes, lamp pools on the printed quay, boats as cards standing in slots on printed water | the quay's kerb stones are small blocks |
+| [night-country.jpg](../assets/gallery/range/night-country.jpg) | a whole map at night from a high wide camera: a lit line through dark land, hills as flat layered cards | the bridge reads as one modelled solid |
+| [reef.jpg](../assets/gallery/range/reef.jpg) | no buildings at all: crossed corals and kelp, fish as cards on thin stalks, printed sand ripples, a cool key | the boat's hull and the tube sponge are modelled |
+| [space-station.jpg](../assets/gallery/range/space-station.jpg) | a dark printed deck with panel lines, modules and tanks, a catwalk that is built ground, warm practicals in a cool light | the modules are round cylinders (a build folds many-sided prisms), the pipes are modelled |
+| [city-rain-night.jpg](../assets/gallery/range/city-rain-night.jpg) | a night street: folded-box buildings with lit shop fronts, flat card people and cars, paper rain streaks | the wet reflections look glossy; in paper they are printed streaks on a matte ground |
+| [fairground-dusk.jpg](../assets/gallery/range/fairground-dusk.jpg) | movers: a wheel as one flat card disc, a carousel as a prism, striped tents, bunting and lantern strings | none worth noting |
+| [castle-village.jpg](../assets/gallery/range/castle-village.jpg) | a landmark on a stepped hill of stacked layers, a built drawbridge over a printed moat, small scenes of card people | the castle walls are thicker than card |
+| [jungle-ruin.jpg](../assets/gallery/range/jungle-ruin.jpg) | dense planting of crossed cards, a stepped pyramid of stacked layers, a waterfall as printed cards | the ruin's wall stones have thickness |
+| [volcano-island.jpg](../assets/gallery/range/volcano-island.jpg) | a landmark as four layered flats, printed lava and sea, smoke as paper discs with a printed spiral | none worth noting |
+| [bakery-interior.jpg](../assets/gallery/range/bakery-interior.jpg) | an interior: a room with no ceiling, its back walls two large printed cards, furniture as folded boxes | none worth noting |
+| [crystal-mine.jpg](../assets/gallery/range/crystal-mine.jpg) | a world lit by its own pieces: glowing crossed crystals and lanterns, coloured pools on a dark ground | the rock walls read as torn layered sheets |
+| [canal-town.jpg](../assets/gallery/range/canal-town.jpg) | water as streets: canals printed into the page, footbridges that are built ground, boats in slots | the bridges' balustrades are modelled |
+| [figure-sheet.jpg](../assets/gallery/range/figure-sheet.jpg) | a figure designed as its parts, each from the front, the side and the back, ready to be built as cards (`image-gen.md` section 6) | none worth noting |
+| [material-close.jpg](../assets/gallery/range/material-close.jpg) | the material at macro distance: card thickness at the cut edge, the dark line and the lit highlight, the layered print, hinge tabs, fibre, a coloured shadow | none worth noting |
+
+## 10. Paper in motion
+
+These excerpts come from six animated 3D paper sets. The four images in each strip are selected moments.
+They are spaced for the action. Play the clip to judge pacing, focus and sound. The times below are seconds
+from the start of the excerpt. To try a mechanism, block it out with plain card, then add the print once the
+motion reads. See [film direction](motion.md#11-animation-and-video-non-interactive) and
+[video review](formats.md#7-video-export).
+
+### Nested folds · The Library Below the Tide
+
+[![A closed atlas, extending pages, a rising whale and its flight over the librarian](../assets/gallery/motion/atlas.webp)](../assets/gallery/motion/atlas.mp4)
+
+[Play 10.2 seconds](../assets/gallery/motion/atlas.mp4) · 0.1 / 2.0 / 4.6 / 9.8
+
+The cover turns on the spine. The next panels extend from the exposed edges. Only once the new stage is wide
+enough does the whale rise from it. Carry the corner ornament round with each page so a viewer can track the fold.
+
+### Match cut · The Dragon Gate
+
+[![A carp with a star in its eye, a close pass through the star, the new eye and the dragon](../assets/gallery/motion/star.webp)](../assets/gallery/motion/star.mp4)
+
+[Play 4.8 seconds](../assets/gallery/motion/star.mp4) · 0.4 / 1.3 / 2.2 / 4.2
+
+The star and its neighbouring dots keep their positions as the camera pushes in. Exchange the two articulated
+figures while the pupil fills the screen. Pull back along the same line to reveal a change in scale and silhouette.
+
+### Ground that moves · Night Mail to the Moon
+
+[![A train approaches a gap, the arched support swings up and the wheels cross](../assets/gallery/motion/viaduct.webp)](../assets/gallery/motion/viaduct.mp4)
+
+[Play 4 seconds](../assets/gallery/motion/viaduct.mp4) · 0.2 / 1.3 / 2.4 / 3.6
+
+Two parallel arch panels carry a level strip of track. Read the approaching gap from above, then come down to
+wheel height to confirm contact. Compare the [wide view](../assets/gallery/range/railway-rising.jpg) with
+the third square frame. Both show the last section on its way up.
+
+### Telescoping layers · The Great Cake Caper
+
+[![A mouse and cherry land, the pleated cake gains height and a fan opens behind them](../assets/gallery/motion/tiers.webp)](../assets/gallery/motion/tiers.mp4)
+
+[Play 8.6 seconds](../assets/gallery/motion/tiers.mp4) · 0.2 / 2.6 / 4.8 / 8.2
+
+Four folded sleeves open in sequence. Trace the lower edge of the icing to see which sleeve bears the weight
+of the next. Keep the top level and leave enough space in the final framing for the fan.
+
+### Carried scenery · A Mountain Before Dawn
+
+[![Hanuman reaches under a forested peak, takes its weight and flies with the layered mountain](../assets/gallery/motion/peak.webp)](../assets/gallery/motion/peak.mp4)
+
+[Play 5.3 seconds](../assets/gallery/motion/peak.mp4) · 0.4 / 2.0 / 3.2 / 5.0
+
+The miniature forest, snow cap and flowers belong to one moving platform. The underside has a silhouette and
+a print of its own. Hold the hand against that underside as the mountain rises. The stationary ridges give scale.
+
+### Camera passage · Through the Watch
+
+[![A pocket watch opens on a hinge and the camera follows the traveller through rings of gears](../assets/gallery/motion/watch.webp)](../assets/gallery/motion/watch.mp4)
+
+[Play 5.2 seconds](../assets/gallery/motion/watch.mp4) · 0.2 / 1.2 / 3.4 / 4.8
+
+Turn the watch face on its rim. Separate the printed gear rings in depth. Their relative speed as the camera
+passes through makes the opening feel deep. Check the centre stays clear of teeth and the face stays sharp.

@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Paper film sightlines</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<body>
+<script type="module">
+import * as T from 'three';
+import { checkSightlines } from '../../../skills/papercraft/assets/lib/paperkit-3d.js';
+
+const checks = [], check = (name, ok) => checks.push({ name, ok });
+const camera = new T.PerspectiveCamera(90, 1, 1, 40), rig = new T.Group();
+rig.add(camera);
+rig.position.z = 10;
+const actor = new T.Group(), eye = new T.Object3D();
+actor.add(eye);
+const curtain = new T.Group(), flap = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial());
+curtain.add(flap);
+curtain.position.z = 5;
+flap.name = 'flag';
+const read = (cam = camera) => checkSightlines(cam, { eye }, [curtain]);
+const first = read();
+check('a foreground flag blocks the named eye', !first.ok && first.issues[0].name === 'eye'
+  && first.issues[0].kind === 'blocked' && first.issues[0].by === 'flag');
+check('screen coordinates use the top left', first.screen.eye.every(v => v === 0.5));
+actor.position.set(6, 2, 0);
+const clear = read();
+check('moving parent matrices are current before the next render', clear.ok
+  && Math.abs(clear.screen.eye[0] - 0.8) < 1e-6 && Math.abs(clear.screen.eye[1] - 0.4) < 1e-6);
+camera.aspect = 0.5;
+camera.updateProjectionMatrix();
+check('a narrower frame loses the eye', read().issues[0]?.kind === 'offscreen');
+actor.position.set(0, 0, 0);
+curtain.visible = false;
+check('a hidden parent clears the view', read().ok && checkSightlines(camera, { eye }, [flap]).ok);
+curtain.visible = true;
+flap.material.visible = false;
+check('a hidden material clears the view', read().ok);
+flap.material.visible = true;
+flap.layers.set(1);
+check('a mesh outside the camera layers clears the view', read().ok);
+flap.layers.set(0);
+curtain.position.z = -1;
+check('a panel behind the actor clears the view', read().ok);
+curtain.position.z = 9.5;
+check('a panel inside the near plane clears the view', read().ok);
+actor.visible = false;
+check('the actor can be hidden even with a clear path', read().issues[0]?.kind === 'hidden');
+actor.visible = true;
+const outside = checkSightlines(camera, { behind: new T.Vector3(0, 0, 11), far: new T.Vector3(0, 0, -35) });
+check('world points behind the lens and past the far plane are excluded',
+  outside.issues.length === 2 && outside.issues.every(i => i.kind === 'offscreen'));
+const ortho = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 40);
+rig.add(ortho);
+actor.position.x = 3;
+curtain.position.set(3, 0, 5);
+check('an orthographic ray starts in line with its point', read(ortho).issues[0]?.by === 'flag');
+curtain.position.x = 0;
+check('a moved panel clears the orthographic ray', read(ortho).ok);
+window.checks = checks;
+</script>

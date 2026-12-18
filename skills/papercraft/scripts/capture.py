@@ -108,24 +108,48 @@ def serve(root, upload_state):
     token = secrets.token_hex(12)
 
     class Handler(http.server.SimpleHTTPRequestHandler):
+        # Windows' registry can map .js to text/plain, which browsers refuse for module scripts
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                          '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
+                          '.wasm': 'application/wasm'}
+
+        protocol_version = 'HTTP/1.1'   # keep-alive: a page imports a dozen modules at once, and one short-lived
+                                        # connection per file gets reset on some machines (net::ERR_CONNECTION_RESET)
+
         def log_message(self, *a):
             pass
 
+        def _reject(self, code, *, unread=0, close=False):
+            # Reuse a connection only after consuming the entire bounded request body.
+            while unread:
+                chunk = self.rfile.read(min(unread, 65536))
+                if not chunk:
+                    close = True
+                    break
+                unread -= len(chunk)
+            self.send_response(code)
+            self.send_header('Content-Length', '0')
+            if close:
+                self.send_header('Connection', 'close')
+            self.end_headers()
+
         def do_POST(self):
-            m = re.fullmatch(rf'/__pc_chunk/{token}/(\d+)', self.path)
+            # The recorder sends a Uint8Array, so its byte count is known up front.
+            m = re.fullmatch(rf'/__pc_chunk/{token}/([0-9]{{1,20}})', self.path)
+            lengths = self.headers.get_all('Content-Length', [])
+            if ('Transfer-Encoding' in self.headers or len(lengths) != 1
+                    or not re.fullmatch(r'[0-9]{1,20}', lengths[0]) or int(lengths[0]) > MAX_CHUNK):
+                self._reject(400 if m else 404, close=True); return
+            n = int(lengths[0])
             if not m:
-                self.send_response(404); self.end_headers(); return
-            try:
-                n = int(self.headers.get('Content-Length', '0'))
-            except ValueError:
-                n = -1
-            if n < 0 or n > MAX_CHUNK:
-                self.send_response(400); self.end_headers(); return
-            data = self.rfile.read(n) if n > 0 else b''
+                self._reject(404, unread=n); return
+            data = self.rfile.read(n)
+            if len(data) != n:
+                self._reject(400, close=True); return
             with lock:   # chunks are numbered: a retried upload is written once, and only in order
                 fp, seq = upload_state.get('fp'), int(m[1])
                 if fp is None or seq > upload_state.get('seq', 0):
-                    self.send_response(409); self.end_headers(); return
+                    self._reject(409); return
                 if seq == upload_state.get('seq', 0):
                     fp.write(data)
                     upload_state['seq'] = seq + 1
@@ -522,7 +546,8 @@ def encode_mp4(source, colour, fps, n, mp4, paper_wav=None, music_wav=None, pape
         audio = ['-map', '0:v:0', '-map', '[aout]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2']
 
     tmp_mp4 = mp4 + '.tmp.mp4'
-    cmd += ['-vf', vf, '-frames:v', str(n), '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium' if colour else 'slow', '-crf', '18',
+    # A hardware H.264 stream can omit its timing. Pin the output clock too, including fractional rates.
+    cmd += ['-vf', vf, '-r', fps_arg(fps), '-frames:v', str(n), '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium' if colour else 'slow', '-crf', '18',
             '-g', str(max(1, round(fps / 2))), '-bf', '2',
             '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
             *(audio or ['-an']), '-movflags', '+faststart', tmp_mp4]
@@ -533,6 +558,46 @@ def encode_mp4(source, colour, fps, n, mp4, paper_wav=None, music_wav=None, pape
             os.remove(tmp_mp4)
         return None
     return safe_replace(tmp_mp4, mp4)
+
+
+def load_page(pg, url, hk, errors, timeout_ms=300_000):
+    """Wait for this page's hook, even when a single render takes several seconds."""
+    from playwright.sync_api import Error, TimeoutError
+
+    before = len(errors)
+    waiting = False
+
+    def fail(message):
+        nonlocal waiting
+        errors.append(message)
+        if waiting:
+            # This page cannot be captured. Cancel the outstanding wait without delaying the error report.
+            waiting = False
+            pg.close()
+
+    pg.on('pageerror', lambda e: fail(str(e)))
+    pg.on('crash', lambda *_: fail('the page crashed'))
+    pg.on('response', lambda r: fail(f'HTTP {r.status} loading {r.url}')
+          if r.status >= 400 and r.request.resource_type in ('script', 'document') else None)
+    pg.on('requestfailed', lambda req: fail(f'request failed ({req.failure}) loading {req.url}')
+          if req.resource_type in ('script', 'document') else None)
+    try:
+        pg.goto(url)
+        if len(errors) > before:
+            return False
+        # A series of short timeouts can cancel every probe on a busy software renderer.
+        waiting = True
+        pg.wait_for_function(f'{hk} && {hk}.ready', timeout=timeout_ms)
+        return len(errors) == before
+    except TimeoutError as exc:
+        if not waiting:  # navigation itself timed out
+            errors.append(str(exc))
+    except Error as exc:
+        if len(errors) == before:  # keep the original error when fail() closed the page
+            errors.append(str(exc))
+    finally:
+        waiting = False
+    return False
 
 
 def main():
@@ -588,21 +653,8 @@ def main():
                 if pg: pg.close()
                 pg = b.new_page(viewport={'width': W, 'height': H})
                 pg.on('console', lambda m: logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
-                pg.on('pageerror', lambda e: errors.append(str(e)))
-                pg.on('crash', lambda *_: errors.append('the page crashed'))
-                pg.on('response', lambda r: errors.append(f'HTTP {r.status} loading {r.url}') if r.status >= 400 and r.request.resource_type in ('script', 'document') else None)
-                pg.on('requestfailed', lambda req: errors.append(f'request failed ({req.failure}) loading {req.url}') if req.resource_type in ('script', 'document') else None)
-                pg.goto(f'http://127.0.0.1:{port}/{page}?{q}')
-                ready, e0 = False, len(errors)   # an error on an earlier page is reported at the end, not here
-                deadline = time.monotonic() + 300.0
-                while time.monotonic() < deadline and len(errors) == e0:
-                    try:
-                        pg.wait_for_function(f'{hk} && {hk}.ready', timeout=300)
-                        ready = True
-                        break
-                    except Exception:
-                        pass
-                if len(errors) > e0 or not ready:
+                e0 = len(errors)
+                if not load_page(pg, f'http://127.0.0.1:{port}/{page}?{q}', hk, errors):
                     print('the page failed while loading:' if len(errors) > e0 else f'the page never became ready (no window.{hook}.ready after 300 s):')
                     for e in errors: print('  PAGE ERROR', e)
                     for l in logs[:30]: print('  ', l[:300])

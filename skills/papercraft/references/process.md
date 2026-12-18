@@ -104,8 +104,8 @@ For judging frames, one concrete target beats a mood board (a mood board still g
 `SKILL.md` section 2); the gallery (`references/gallery.md`) is the quality bar, never a content target. In order of
 preference:
 1. An image the owner picks or supplies.
-2. If the user asked for image generation: an image generated from the build's own screenshots ("this world, in
-   this exact visual language, but better"), or, before there is a build, with the gallery's stills as style inputs
+2. If image generation is authorised, an image based on approved screenshots of the build ("this world, in
+   this exact visual language, but better") or, before there is a build, on permitted style inputs
    (`image-gen.md` section 4). It stays reachable. Idealised targets generated from words alone could
    not be matched: blind critics picked the build as the imitation in 25 of 26 trials, and the "fool the critic" loop
    could not end on its own.
@@ -173,10 +173,9 @@ fold = a house, a hab module, a market hall).
   rows with a pale lip; 4-pane windows lit warm (by day too); plank doors; tree crowns of 15-25 fat leaves ~1/7 of the
   crown's width plus berries or flowers in contrasting accents (`accentsFor(base)`); bush cards with a darker
   scalloped outer band around an inner panel of motifs; stone blocks with pale mortar; wood grain. Find your
-  subject's own motifs the same way (rivets and panel lines, scales and pores, frost ferns). Without image
-  generation: `references/procedural-art.md` (it counts these against the shipped prints). With it (only when the
-  user asks: SKILL.md section 2): `references/image-gen.md` (references for the designs; prints inside the work only
-  if the user wants them; always look).
+  subject's own motifs the same way (rivets and panel lines, scales and pores, frost ferns). For the prints see
+  [procedural art](procedural-art.md). For supplied or optional generated art, choose its role in
+  [the media guide](media-generation.md) and check the result with [the image guide](image-gen.md).
 - **Design for the camera:** pick each kind's structure type from `references/structures.md` section 0, and let
   nothing be seen edge-on: single cards face the camera (+-14 deg when yaw is omitted); low things (grass, bushes,
   flowers, rocks) are single or layered cards facing the camera, never crosses; anything upright and round that is

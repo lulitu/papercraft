@@ -72,6 +72,10 @@ sit on a printed ribbon (one connected cut: loose members are dropped, section 1
 
 ## 2. The hinge in 3D and 2D
 
+Watch a [dial swing on a single crease](../assets/gallery/motion/watch.mp4) and compare it with
+[pages that carry more folds](../assets/gallery/motion/atlas.webp). In the second case, pose the parent
+before checking the child's edge in world coordinates.
+
 **3D contract.** A card's node has its origin ON the hinge line; local X is the hinge axis, the paper extends along
 +Y when upright, +Z is the face normal. The authored transform is the upright rest pose (it may include a yaw);
 `pose(p) = rest * RotX(foldAngle * (1 - p))`, foldAngle = +-90 deg minus the lean (the sign picks the fall side).
@@ -552,6 +556,10 @@ card.matrix = T(hinge) * RotY(turn * k) * T(-hinge) * card.matrix;   // RotY(+a)
   the hero ("nothing bends aside").
 
 ## 14. Built ground: walk on it, under it, into it
+
+For moving ground, compare [the arched railway](../assets/gallery/motion/viaduct.webp) with
+[the telescoping cake](../assets/gallery/motion/tiers.webp). Both need a level top. In the first, check
+where each wheel will land. In the second, check the accumulated lift across all the sleeves.
 
 A single standing card is for things seen from the front and walked AROUND. Anything the hero walks ON, UNDER,
 ACROSS or INTO is a real fold-flat construction in 3D, and the walk logic reads that same construction; the ground

@@ -176,6 +176,28 @@ ffmpeg -framerate 30 -i f_%05d.png -vf "scale=out_color_matrix=bt709:out_range=t
 - Clip length: hooks 3-4 s, clips 5-8 s (`motion.md` section 11); a Reel or Short loops, so let the last frame lead
   back to the first (the world settled and quiet, or folding flat).
 
+### Review the file that will ship
+
+For a local render, a supplied clip or an [optional generated shot](media-generation.md), run from the skill
+folder with Pillow, ffmpeg and ffprobe. Use a fresh output folder for each take and format.
+
+```bash
+python scripts/review_video.py film.mp4 --out proofs/portrait --loop --at 3.2
+```
+
+- Inspect `sheet-*.jpg` for pace and framing. The default is two samples a second. Use `--rate 4` for a faster
+  sequence. Captions show the encoded frame number from zero and seconds from the first video frame.
+- Repeat `--at SEC` for important moments. Each `beat-*.jpg` shows consecutive frames around that time. Look at
+  the approach, contact and release. Check faces, cut edges and anything crossing the sharp band at full size
+  in the original export too. Compression can erase a fine ink line that reads in the master.
+- For a loop, `--loop` puts the last frames beside the first in `loop.jpg` with the join marked in red.
+  `review.json` records stream details, sampled frames and, for loops, the mean absolute RGB change on the
+  thumbnails before, across and after the join. Compare with the surrounding movement. A fast, clean pan can
+  score higher than a visible hitch on a quiet page. A zero change can be a repeated frame or an intended hold.
+- Watch at delivery speed and listen across the join. The sheets help find problems between shots. They cannot
+  prove continuity or audio sync. For multiple shapes, compare the same beats side by side. Reframe the camera
+  to keep the action clear of captions while keeping event times and the soundtrack aligned.
+
 ## 8. Interactive pages on phones
 
 - Phone viewports are portrait, ~19.5:9 to 20:9 (CSS ~360-414 px wide), device pixel ratio 2-3 (the harness caps it

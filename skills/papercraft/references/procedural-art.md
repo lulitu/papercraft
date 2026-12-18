@@ -334,12 +334,21 @@ The print API on one screen (shape units, y up; `P.U` = the card's smaller side)
 | `P.fill(c)`, `P.gradient(c0, c1, angle)` | the base tone, or a two-tone base |
 | `P.layer(shape, c, { shadow, lip, shade, rim, felt, depth, light })` | one cut-paper layer: a Path2D, a point list, or `(g, P) => { ... }` that fills several parts at once (each gets its own lip and shadow); `depth` 1 = 0.1 shape unit, sized for the templates' world units (hero 3.6): draw in those units or scale `depth` by heroHeight / 3.6 |
 | `P.parts((g, ink) => { ... }, opts)` | every fill inside is its own layer, coloured `ink(c)`; `ink(c, 'print')` is a flat printed detail that never changes the cut |
+| `P.text(label, x, y, { size, maxWidth, color, font, align, dir, layer })` | upright text in shape units, centred on the anchor by default. Set `layer: true` for a raised cut-paper label. |
 | `P.marks(kind, { color, alpha, size, units, density, angle, region, width })` | pattern marks; `size` is a fraction of `P.U` (with `units: true`, shape units); rows are `size x 1.6 / density` apart |
 | `P.felt(amount = 0.6)` | the quiet mottle over everything printed so far |
 | `P.innerShade(c, { dx, dy, blurPx, alpha })` | a soft printed shade inside the cut on the side away from the light |
 | `P.rim({ width, light, skip })` | the cut edge on the outline and every hole (`makeCard` calls it for you) |
 | `P.draw((g, P) => { ... })`, `P.glow((g) => { ... })` | any flat drawing; lit parts (white = glow) into the emissive map |
-| `P.box`, `P.U`, `P.px`, `P.r`, `P.g` | bounding box, smaller side, one print pixel, the seeded rng, the 2D context |
+| `P.box`, `P.U`, `P.px`, `P.ppu`, `P.r`, `P.g` | bounding box, smaller side, one reference pixel, print pixels per unit, the seeded rng, the 2D context |
+
+**Lettering.** Print a short sign after its backing layers. The font size and width limit use the same units as
+the outline. Keep the wording short enough to avoid squeezing the letters. For a 6 × 2 sign centred on x = 0,
+with its base at y = 0, use `P.text('مكتبة', 0, 1, { size: 0.65, maxWidth: 5, layer: true })`.
+The first letter or direction mark sets the base direction. Override with `dir: 'rtl'` or `'ltr'` for mixed labels.
+With `align: 'start'`, the anchor is on the right for RTL and on the left for LTR. Load any custom font before
+printing. Inside `P.parts`, Canvas `fillText` and `strokeText` print flat and correct the card's inverted y axis
+unless the painter already did so. Use `P.draw` for raw Canvas transforms.
 
 **Worked examples, not parts** (`assets/examples/countryside.js`): the pieces of the one world the style was distilled
 from, built with these recipes. Read one painter (`paintTree` is the clearest: a trunk ~16 % of the crown, 6 limbs
@@ -522,7 +531,8 @@ export function buildAtlas(items, sheet, { size = 2048, pad = 8, bleed = 4, page
 - One fixed print density for all sprites of a kind (px per world unit), sized so the sprite lands at 1-2 texels per
   screen pixel; the rim in px follows from it. Bake 4-6 seeds per kind (section 0), never repeat one inside a
   cluster, and keep at most ~3 identical props in view.
-- Generated art arrives another way: `scripts/extract_cutouts.py` writes one transparent PNG per piece, mounted with
+- For [supplied or generated sheets](media-generation.md), `scripts/extract_cutouts.py` writes one transparent
+  PNG per piece, mounted with
   `imageCard` (`image-gen.md` section 8). To pack those into this atlas, write the same contract for them (`rect`,
   `outline`, `kind`, `pxPerUnit`, `aspect`, `tone`).
 

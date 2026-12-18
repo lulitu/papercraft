@@ -5,14 +5,14 @@ description: >-
   4K) in a handcrafted pop-up book papercraft style, for any subject (a Mars base, a reef city, a village): printed
   cardstock pieces with thin cut edges that fold up on hinges from a printed ground, soft layered shadows coloured by
   the world, a tilt-shift macro lens, calm hinge motion and soft paper sounds, built in the browser with three.js or
-  Canvas/SVG/CSS and no image generation needed. Use when something should look, move or sound like paper or card
+  Canvas/SVG/CSS. Works entirely in code or with supplied or generated images, video, 3D models and audio.
+  Use when something should look, move or sound like paper or card
   (pop-up, papercraft, paper diorama, cut-out, made of paper, handmade, storybook). Not for real folding instructions,
   printable craft patterns, or paper as in documents.
 license: MIT
-compatibility: Templates and kit run in any modern browser (three.js r187 via CDN). Scripts need Python 3 with numpy and Pillow; capture.py also needs Playwright with Chrome, and ffmpeg for video. Image generation is optional, used only when the user asks.
 metadata:
   author: xikhar
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Papercraft
@@ -26,11 +26,9 @@ starting points that held up, not decoration. The brief always wins over these d
 
 This skill teaches a method: what makes the style read, how to construct and print any piece, how to light, frame,
 move, animate and check it. The prompt and the user's references decide the world (section 2): its palette, ground,
-buildings, creatures and weather. You write its pieces yourself. `references/gallery.md` (images in `assets/gallery/`)
-shows five briefs the source game turned into five worlds that share nothing but the style, and sixteen direction
-frames of other subjects and kinds of work (`assets/gallery/range/`): look at it for the quality bar and the range,
-never for content. The code in `assets/` is plumbing you may import (paper, cards, the layered print, hinges, light,
-lens, the walk field, life) plus worked examples from one countryside world to read, never a catalogue of parts.
+buildings, creatures and weather. Design the pieces for this brief. See [the gallery](references/gallery.md)
+for five game worlds, sixteen studies and six filmed transitions. Use them to judge craft. Keep their subjects
+and layouts out of new projects. Import the kit in `assets/lib/` for materials, movement, light and sound.
 
 ## 1. The material model (what makes it read as paper)
 
@@ -122,13 +120,10 @@ Get these right on every run; each line says why. Details and more numbers live 
 
 ## 2. Setting the direction: from the brief, or from references
 
-There are two ways in, and most projects mix them. From the brief alone, the paper spec (section 3) is the target:
-the palette, the pieces and their prints come from the subject, and every frame is judged against the spec.
-References are the other way: images of how the world should look, from the user or, when the user asks, from an
-image tool. Where a reference speaks, it sets the direction for the look and the elements, and the spec records what
-you took from it; where it is silent, the brief and section 1 decide. Either way you build the world in paper as
-section 1 says: a reference steers what you build and is never pasted in as a backdrop or a card (unless it is the
-user's own art and they say so).
+Start from the brief. The paper spec (section 3) is a complete target on its own. Where a reference gives a better
+answer, record exactly what it decides. A still might set the inks, a video the timing of a reveal and a 3D model
+the shape of a roof from behind. Rebuild those decisions in paper. Keep reference material separate from assets
+the user wants included in the work.
 
 **References the user gives.** Look at every one before you plan and note what it gives: palette, materials and
 motifs, silhouettes and proportions, density, light and shadow colour, motion (`gallery.md` section 1). Then use it
@@ -156,28 +151,19 @@ by its kind:
 - Never copy third-party characters, logos, text or whole compositions, and never ship third-party images (keep
   references in a folder that does not ship). The gallery stays the quality bar, never a reference for content.
 
-**Image generation, only when the user asks for it.** Use an image tool when one is available and the user says to
-use it; otherwise stay procedural (say so if they asked and there is none). Never wait on it: if a call fails, stay
-procedural; everything in this skill is reachable without it. It makes references that set the direction; it does
-not replace the build (`image-gen.md` goes medium by medium):
+**Optional media at any step.** Build in code by default. A request for a film or 3D scene alone needs no
+generator. When the user asks for generation or says to use it as needed, read
+[the media guide](references/media-generation.md) for the relevant step. Use their chosen model or workflow
+(local, hosted, built in, or fal via plugin, MCP or API). Supplied files work directly. No provider is required.
 
-- **What to make:** a few direction frames of the project in this style, at the camera the work will use (a scene at
-  its play camera, a page flat and frontal, the key shots of a video), for the user to choose from (the chosen one
-  becomes the target); designs for single elements (a hero, a landmark, a creature, a family of props, a page
-  ornament) drawn as cut paper, which you then build in code with their own prints. Generated images go inside the
-  work only if the user wants them.
-- **How to ask:** one style description in this skill's words for the whole set (matte card, crisp cut edges lit on
-  one side, layered printed pieces, soft shadows coloured by the world, the medium's camera, the ground or page past
-  every edge), one subject line per image with its palette and light from the brief, and what must not appear (sky
-  or horizon, a table or page edge, gloss, text). When the tool takes images as inputs, always attach 2-3 gallery
-  stills as style inputs, craft only (words alone return sculpted felt toys: `image-gen.md` section 4), and reject
-  any frame that is not thin printed cards. Give each input a role (style, layout, palette and mood) and say what
-  to take from it.
-- **How to judge:** look at every output, regenerate sparingly and keep a short log (prompt, inputs, verdict). Reject
-  the usual drifts: soft, felt-like paper, deckled sheets where the work wants crisp card, a glossy CG render, a page
-  on a table, flat vector art, a pale sticker rim round every piece, one ornament on everything. A target generated
-  from your own build's screenshots ("this world, in this visual language, but better") stays reachable; frames made
-  from words alone are idealised: steer by them, but never make "a critic cannot tell them apart" the finish line.
+- Decide what the output is for. A direction frame guides a shot, a cutout becomes a print, a motion study tests
+  a fold, a 3D study resolves a silhouette. For image prompts, input roles and sheets see
+  [the image guide](references/image-gen.md). Use the same matte stock, layered ink, cut edges and light throughout.
+- Respect the user's scope, upload permissions and budget. Keep private inputs local unless sharing is authorised.
+  Never silently switch providers. If an optional study is unavailable, continue building and say what you used.
+- Inspect the result before using it. Only embed approved artwork. Preserve requested editable geometry and motion.
+  If the brief calls for the generated file itself, deliver and check that file directly using the relevant checks
+  in section 8. If that step is blocked, say what is missing.
 
 ## 3. Before code: write the paper spec
 
@@ -189,7 +175,7 @@ types, what the hero walks on, layout, life, sounds) except laws 1-12. `gallery.
 
 ```text
 BRIEF      the prompt's place, culture, season, weather, time, scale and mood words; must-haves and must-nots; each
-           reference (the user's, or generated when asked), its kind (papercraft or concepts) and what it gives
+           reference, its role (direction, included asset or final file) and what it gives
            (palette, materials, motifs, light, density, motion)
 SUBJECT    the world and its twist (what only this project has), and what the reader looks at first
 STOCK      paper per layer (cardstock / kraft / watercolour / construction / tissue / corrugated), fibre amount
@@ -203,7 +189,7 @@ GROUND     what this world's floor is made of and its own features (deck plates,
            tiles); water only if the brief has it
 LAYOUT     the subject's own leading line (a lane, a corridor, a current, a ski run, a channel), landmarks, hero
            position, groups and clearings, kinds of pieces (15-25)
-MOTION     mechanisms used, rise / fall timing, stagger, idle sway amplitude, camera behaviour
+MOTION     mechanisms, rise / fall timing, stagger, idle sway, camera target and the action that leads to each reveal
 LIFE       3-5 kinds from the environment (weather, flyers, smoke, creatures and their behaviours), day / night
 TYPES      the structure types this world uses for each kind of piece, and any it extends, combines or defines
 SOUND      none | flaps + steps (+ music); levels
@@ -213,7 +199,12 @@ QA         the frames / sizes you will capture and what each must show
 
 ## 4. Pick the build path
 
-Read only what the task needs, when it needs it (all files in `references/`). The minimum before the first frame:
+Read only what the task needs, when it needs it. The references below live in `references/`.
+
+**Runtime by task.** The templates run in a modern browser. The 3D template loads three.js r187 via CDN
+or a local copy ([three-js.md](references/three-js.md) section 1). The scripts use Python 3. For print tools
+and measurements use NumPy and Pillow. Browser capture uses Playwright with Chrome. Video capture and
+review use ffmpeg and ffprobe. Reviewing an existing clip needs Pillow and no browser.
 
 - **3D scene, diorama or walking game:** start from `assets/templates/popup-3d/` (`harness.js` as is + your own
   `scene.js`; `H.setHero()` only if someone walks). Read `gallery.md` 1, `structures.md` 0-4, `three-js.md` 1, 3, 8,
@@ -221,7 +212,8 @@ Read only what the task needs, when it needs it (all files in `references/`). Th
 - **A 3D world you scroll or travel through** ("a site that scrolls through five worlds", a showcase, a product
   reveal): the same 3D path with the camera on a controller (`motion.md` section 11: `H.setCameraController`, `roam`,
   `glideSchedule`). Never flatten a brief for a 3D world into HTML cards.
-- **Film, trailer, Reel or any video:** `motion.md` section 11 (the film wiring: `autoOpen: false`, `H.cue`, `H.fold`,
+- **Film, trailer, Reel or any video:** see [a matching transition](references/gallery.md#10-paper-in-motion),
+  then `motion.md` section 11 (the film wiring: `autoOpen: false`, `H.cue`, `H.fold`,
   the camera controller, `checkContinuity`, light over time with `H.mixMood`; and how a film differs from the game: a
   moving camera, a bigger subject, more going on), `formats.md` (sizes, safe areas, export) and `sound.md`, on the 3D
   path. `capture.py <project> shot:time=12.5` is a still at a film time. `python scripts/capture.py <project>
@@ -231,7 +223,7 @@ Read only what the task needs, when it needs it (all files in `references/`). Th
 - **2D scene, illustration, side-scroller:** start from `assets/templates/popup-2d/` (`harness-2d.js` as is + your
   own `scene.js`; it needs a hero); the same reading with `web-2d.md` sections 2-3 instead of `three-js.md`.
 - **Web page or app UI, HUD, menus** (cards, buttons, navigation, modals, forms): `paper-ui.md`, `web-2d.md` sections
-  4-5 (SVG and CSS), `palettes.md` 3.
+  4-5 (SVG and CSS), `palettes.md` 3. The [local reference album](assets/gallery/index.html) is a working example.
 - **A non-browser engine** (Godot, Unity, Unreal, Blender): `engines.md` (porting notes, untested) and
   `scripts/paper_textures.py` for texture files.
 
@@ -242,11 +234,12 @@ Then, as questions come up:
 | Your pieces: props, characters, buildings, creatures, machines, plants | `procedural-art.md` | `printCard` + `P.layer` / `P.parts`, `drawnPiece`; outlines: `shape.*`, `validateOutline` |
 | Which structure type builds a thing (trees, rocks, buildings, logos, cutouts, water, domes...) | `structures.md` | `structures.html` sampler; `crossCard`, `fanCard`, `boxFold`, `prismFold`, `extrudedLayerStack`, `imageCard`, `H.stack`, `H.dome`, `water` |
 | Your constructions in detail: crosses, box folds, platforms, layered flats, bridges, piers, stairs | `mechanisms.md` (14: built ground) | `hinge`, `crossCard`, `layeredCard`, `boxFold`, `platform`, `WalkField` |
-| Timing, springs, puppets, the camera; films and scripted cameras | `motion.md` (11: film wiring) | `FlapSpring`, `windSway`, `FixedClock`, `glideSchedule`, `polarCameraPos`, `checkContinuity`; `H.cue`, `H.fold`, `H.setCameraController` |
+| Timing, springs, puppets, camera paths and sightlines | [motion.md](references/motion.md) (11 for films) | `FlapSpring`, `windSway`, `FixedClock`, `glideSchedule`, `polarCameraPos`, `checkContinuity`, `checkSightlines`, `H.cue`, `H.fold`, `H.setCameraController` |
 | Endless worlds, a camera that follows the hero, composition | `worlds.md` | `walkArea` / `camBox`, `H.inReach`, `H.printed`, the fill in the example `scene.js` |
-| Seeing the range; turning a prompt and references into a world | `gallery.md`, section 2 | `assets/gallery/*.jpg` |
+| Choosing a visual reference or staging a transition | [gallery.md](references/gallery.md) sections 1, 9 and 10 | `assets/gallery/` (game captures), `range/` (studies), `motion/` (stills and clips) |
 | Another frame: 9:16, square, 4:5, 4K, ultrawide, a phone page; platform sizes, safe areas, video export | `formats.md` | `?size=` `?aspect=` `?safe=`; `capture.py --size`, `timeline=`, `video=`, `route=`, `--audio` |
-| References and cutout sheets made with an image tool (only when asked) | section 2, then `image-gen.md` | `scripts/extract_cutouts.py`, `imageCard`, `scripts/measure.py --target` |
+| Supplied media or optional generation at any stage, including fal and your own models | [media-generation.md](references/media-generation.md) | Images, video, 3D, sound, choosing a workflow and checking the result |
+| Direction frames, print art and cutout sheets | [image-gen.md](references/image-gen.md) | `scripts/extract_cutouts.py`, `imageCard`, `scripts/measure.py --target` |
 | Weather, flyers, smoke, bursts, creatures that move | `motion.md` (12: a living world) | `lib/paper-life.js` |
 | Colour; paper sounds and music | `palettes.md`; `sound.md` | `assets/lights.json`; `lib/paper-sound.js`, `lib/paper-music.js` |
 | Planning, measuring, critiquing, finishing | `process.md` | `scripts/measure.py`, `scripts/ab_sheet.py` |
@@ -259,7 +252,7 @@ becomes code, never assemble a new subject from those parts; replace the scene, 
 ## 5. Workflow
 
 1. **Brief, references, spec.** Read the prompt and every reference the user gave, each by its kind (section 2),
-   look at the gallery world closest to it and one far from it, then fill the paper spec. If you have one target
+   look at a relevant gallery example and one far from it, then fill the paper spec. If you have one target
    image (user-supplied or generated), measure it with `scripts/measure.py`; otherwise the spec is the target.
 2. **Prove the material on one test card** before building content: one printed card standing on a printed ground,
    under the final light and lens (3D: `?test`, once your scene branches on `H.flags.TEST`: `three-js.md` section 1).
@@ -299,7 +292,8 @@ sound) is in one table: `references/look.md` section 11; density and sizes again
 
 ## 8. Check the render
 
-After every visual change, capture the same frames and look at them at 100 % and at 3x crops (3D:
+Use the checks that apply to the deliverable. For a page use [paper UI](references/paper-ui.md) section 8.
+For a film or scene inspect the same frames at 100 % and at 3x crops after each change (3D:
 `python scripts/capture.py <project> overview midrise key walk=...` serves, captures, walks and reports the build, the
 hero's clipping check and every page error; frames land in `<project>/frames/`, 1600x900 unless `--size` says
 otherwise):
@@ -344,9 +338,10 @@ otherwise):
 - [ ] With a target or reference frame: each review frame beside it and `measure.py frame --target target` run; the
       subject's size in the frame, the brightness, the saturation and the sharp band within reach of the target's.
       Passing gates do not show this (`process.md` section 6).
-- [ ] A film: a still of every shot (`time=`) checked as above; a camera move in every shot unless the brief asks
-      for a locked frame; holds of 2-3 s at most; on a 2 fps contact sheet no two neighbours alike (`motion.md`
-      section 11).
+- [ ] For film, inspect a still per shot and the action between them in each format. Check the hero and their
+      point of contact through the move (`checkSightlines`, `motion.md` section 11). Give each hold a purpose.
+      Review the actual export at speed and on a 2 fps sheet (`scripts/review_video.py`, `formats.md` section 7).
+      For loops inspect the last few frames into the first few and listen across the join.
 
 ## 9. Gotchas
 

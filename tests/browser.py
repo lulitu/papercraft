@@ -1,6 +1,6 @@
 """The templates and the capture pipeline in a real browser, start to finish.
 
-    python -I -B tests/browser.py [--keep <dir>] [--only stills,formats,pages,video,film,audio]
+    python -I -B tests/browser.py [--keep <dir>] [--only loading,lettering,sightlines,gallery,stills,formats,pages,video,film,audio]
 
 Runs scripts/capture.py the way a build would and checks what comes out: the 3D template builds with no page error,
 passes the look gates in day, dusk and night, and its hero's cards do not cut into each other; a vertical frame
@@ -10,7 +10,9 @@ H.mixMood, lights its lamps and panes, shows an image card's own back, and a tim
 MP4 with sound has the level it reports. Needs what capture.py needs (Python, Playwright, Chrome, ffmpeg) plus numpy
 and Pillow. About three minutes.
 """
-import argparse, os, re, shutil, subprocess, sys, tempfile
+import argparse, json, os, re, runpy, shutil, subprocess, sys, tempfile, time
+from fractions import Fraction
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, '..')).replace(os.sep, '/')
@@ -33,15 +35,16 @@ def tail(text, n=6):
 
 
 def video_frames(mp4):
-    """Every frame of an MP4 as (grey of the top half, rgb of the bottom half), read at the centre of each half."""
+    """Video timing and each frame's grey and RGB values, read at the centre of each half."""
     import numpy as np
-    p = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
-                        '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout.strip().split(',')
-    w, h = int(p[0]), int(p[1])
+    p = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                        'stream=width,height,avg_frame_rate,duration', '-of', 'json', mp4], capture_output=True, text=True)
+    stream = json.loads(p.stdout)['streams'][0]
+    w, h = stream['width'], stream['height']
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', mp4, '-vf', 'scale=in_color_matrix=bt709:in_range=tv,format=rgb24',
                           '-f', 'rawvideo', '-'], capture_output=True).stdout
     fr = np.frombuffer(raw, dtype=np.uint8).reshape(-1, h, w, 3).astype(float)
-    return [(float(f[h // 8:h * 3 // 8, w // 4:w * 3 // 4].mean()), f[h * 5 // 8:h * 7 // 8, w // 4:w * 3 // 4].reshape(-1, 3).mean(0)) for f in fr]
+    return stream, [(float(f[h // 8:h * 3 // 8, w // 4:w * 3 // 4].mean()), f[h * 5 // 8:h * 7 // 8, w // 4:w * 3 // 4].reshape(-1, 3).mean(0)) for f in fr]
 
 
 def audio_levels(mp4):
@@ -52,10 +55,103 @@ def audio_levels(mp4):
     return (float(i[-1]), float(pk[-1])) if i and pk else None
 
 
+def check_loading(browser, tmp, check):
+    load = runpy.run_path(CAPTURE)['load_page']
+    fixture = Path(tmp, 'loading.html').resolve()
+    hook = 'window.customHook'
+    # Use a warm browser so the failure test measures page handling, not Chrome startup.
+    def attempt(js, timeout=10000):
+        fixture.write_text(f'<!doctype html><script>{js}</script>', encoding='utf-8')
+        page = browser.new_page()
+        errors = ['an earlier page']
+        start = time.monotonic()
+        ready = load(page, fixture.as_uri(), hook, errors, timeout)
+        elapsed = time.monotonic() - start
+        if not page.is_closed():
+            page.close()
+        return ready, errors[1:], elapsed
+
+    for label, js in [('inline', 'throw Error("inline failure")'),
+                      ('delayed', 'setTimeout(() => { throw Error("delayed failure") }, 150)')]:
+        ready, errors, elapsed = attempt(js)
+        check(not ready and any(f'{label} failure' in err for err in errors) and elapsed < 5,
+              f'{label} exception interrupts loading', f'{elapsed:.2f} s, {errors}')
+    ready, errors, _ = attempt('''setTimeout(() => {
+      const script = document.createElement('script');
+      script.src = 'missing-module.js';
+      document.head.append(script);
+    }, 50)''')
+    check(not ready and any('missing-module.js' in err for err in errors), 'a failed script request interrupts loading')
+    ready, errors, _ = attempt('''setTimeout(() => {
+      const end = performance.now() + 800;
+      while (performance.now() < end) {}  // one render longer than the old 300 ms probe
+      window.customHook = { ready: true };
+    }, 50)''')
+    check(ready and not errors, 'a slow render finishes despite errors on an earlier page')
+    ready, errors, _ = attempt('window.customHook = { ready: false }', timeout=150)
+    check(not ready and not errors, 'a missing readiness signal times out separately from a page error')
+
+
+def check_gallery(browser, check):
+    """The album must work from a local copy, including all stills and clips."""
+    gallery = Path(ASSETS, 'gallery')
+    page = browser.new_page(viewport={'width': 1280, 'height': 720}, reduced_motion='reduce')
+    errors = []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.on('request', lambda req: errors.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
+    page.goto((gallery / 'index.html').as_uri())
+    page.set_default_timeout(8000)
+    files = list(gallery.rglob('*.jpg')) + list(gallery.rglob('*.webp')) + list(gallery.rglob('*.mp4'))
+    visited = set()
+    for section in ('motion', 'worlds', 'studies'):
+        page.click(f'nav [data-set="{section}"]')
+        page.wait_for_selector(f'body[data-set="{section}"]')
+        page.click('#browse')
+        entries = page.locator('#list a').evaluate_all('links => links.map(a => [a.href, a.textContent])')
+        page.keyboard.press('Escape')
+        check(len(entries) > 0 and not page.is_visible('dialog'), f'{section} index opens and closes')
+        for url, title in entries:
+            page.goto(url)
+            page.get_by_role('heading', name=title, exact=True).wait_for()
+            if section == 'motion':
+                page.click('#play')
+                page.wait_for_function("() => document.querySelector('video:not([hidden])')?.currentTime > 0")
+                visited.add(page.locator('video').evaluate('v => v.currentSrc'))
+                page.click('#play')
+            else:
+                assert not page.is_visible('#play'), url
+            result = page.evaluate("""async () => {
+                const files = [], buttons = [...document.querySelectorAll('#keys button')];
+                for (const button of buttons.length ? buttons : [null]) {
+                    if (button) button.click();
+                    const picture = document.querySelector('#still img');
+                    await picture.decode();
+                    if (!picture.offsetWidth || !document.querySelector('video').hidden) throw Error(location.href);
+                    files.push(picture.src);
+                }
+                return files;
+            }""")
+            visited.update(result)
+    check(visited == {f.as_uri() for f in files} and not errors, 'every gallery asset opens offline', ' '.join(errors))
+    page.set_viewport_size({'width': 320, 'height': 640})
+    page.click('nav [data-set="motion"]')
+    page.click('#browse')
+    page.locator('#list a').nth(1).click()
+    page.wait_for_selector('#keys button')
+    page.click('#play')
+    page.wait_for_function("() => document.querySelector('video:not([hidden])')?.currentTime > 0")
+    check(page.evaluate("""() => {
+          const rect = document.querySelector('video').getBoundingClientRect();
+          return document.documentElement.scrollWidth <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+    }"""),
+          'playing a clip on a narrow phone brings the picture into view')
+    page.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--keep', default='', help='keep the captures in this folder')
-    ap.add_argument('--only', default='', help='comma-separated parts: stills, formats, pages, video, film, audio')
+    ap.add_argument('--only', default='', help='comma-separated parts: loading, lettering, sightlines, gallery, stills, formats, pages, video, film, audio')
     a = ap.parse_args()
     for tool in ('ffmpeg', 'ffprobe'):
         if not shutil.which(tool):
@@ -65,7 +161,7 @@ def main():
     except ImportError as e:
         sys.exit(f'browser.py: {e}; pip install numpy pillow playwright')
     from PIL import Image
-    parts = [p.strip() for p in a.only.split(',') if p.strip()] or ['stills', 'formats', 'pages', 'video', 'film', 'audio']
+    parts = [p.strip() for p in a.only.split(',') if p.strip()] or ['loading', 'lettering', 'sightlines', 'gallery', 'stills', 'formats', 'pages', 'video', 'film', 'audio']
     tmp = (a.keep or tempfile.mkdtemp(prefix='pc_browser_')).replace('\\', '/')
     os.makedirs(tmp, exist_ok=True)
     fails, n = [], 0
@@ -77,6 +173,30 @@ def main():
         if not ok:
             fails.append(what)
         return ok
+
+    fixtures = [name for name in ('lettering', 'sightlines') if name in parts]
+    if 'loading' in parts or 'gallery' in parts or fixtures:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            try: browser = pw.chromium.launch(channel='chrome')
+            except Exception: browser = pw.chromium.launch()
+            if 'loading' in parts:
+                check_loading(browser, tmp, check)
+            if 'gallery' in parts:
+                check_gallery(browser, check)
+            if fixtures:
+                port, _ = runpy.run_path(CAPTURE)['serve'](REPO, {})
+            for fixture in fixtures:
+                page = browser.new_page()
+                errors = []
+                page.on('pageerror', lambda exc: errors.append(str(exc)))
+                page.goto(f'http://127.0.0.1:{port}/tests/pages/{fixture}/index.html')
+                results = page.evaluate('window.checks')
+                page.close()
+                if check(results and not errors, f'{fixture} fixture ran', ' '.join(errors)):
+                    for result in results:
+                        check(result['ok'], result['name'])
+            browser.close()
 
     T3 = ['--page', 'templates/popup-3d/index.html']
     if 'stills' in parts:
@@ -114,13 +234,16 @@ def main():
         steps = os.path.join(HERE, 'pages', 'steps').replace('\\', '/')
         for label, extra, want_fast in (('fast path', [], True), ('PNG path', ['--png-frames'], False)):
             out = f'{tmp}/video_{label.split()[0].lower()}'
-            rc, log = py(CAPTURE, steps, 'a:timeline=0.5,30', 'b:timeline=0.4,30,0.2', '--size', '640x360', '--out', out, *extra)
-            if not check(rc == 0, f'{label}: two clips encode', '' if rc == 0 else tail(log)):
+            rc, log = py(CAPTURE, steps, 'a:timeline=0.5,30', 'b:timeline=0.4,30,0.2', 'c:timeline=0.4,29.97',
+                         '--size', '640x360', '--out', out, *extra)
+            if not check(rc == 0, f'{label}: three clips encode', '' if rc == 0 else tail(log)):
                 continue
             fast = log.count('through WebCodecs')
-            check(fast == (2 if want_fast else 0), f'{label}: the frames came the expected way', f'{fast} of 2 clips through WebCodecs')
-            for clip, first, count in (('a', 1, 15), ('b', 7, 12)):
-                fr = video_frames(f'{out}/{clip}.mp4')
+            check(fast == (3 if want_fast else 0), f'{label}: the frames came the expected way', f'{fast} of 3 clips through WebCodecs')
+            for clip, first, count, rate in (('a', 1, 15, 30), ('b', 7, 12, 30), ('c', 1, 12, Fraction(30000, 1001))):
+                stream, fr = video_frames(f'{out}/{clip}.mp4')
+                check(Fraction(stream['avg_frame_rate']) == rate and abs(float(stream['duration']) - count / rate) < 0.0001,
+                      f'{label}, clip {clip}: frame rate and duration', f"{stream['avg_frame_rate']} fps, {stream['duration']} s")
                 want = [first + i for i in range(count)]
                 got = [round(g / 16) % 16 for g, _ in fr]
                 check(len(fr) == count and got == [s % 16 for s in want], f'{label}, clip {clip}: every frame is its own step', f'{len(fr)} frames, steps {got}')

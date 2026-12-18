@@ -316,6 +316,10 @@ Composition recipe:
 
 ## 9. Determinism, offline render, video
 
+For [supplied or generated stems](media-generation.md), mark the visible contacts on the shot timeline.
+A note can land with the first wheel on a new bridge panel or the bounce of a paper cake. Use that same
+timeline and mix across aspect ratios. Check for doubled effects if a clip already carries sound.
+
 - **Seed from identity:** `hashSeed(piece.id)`, or its position, layer and size. Leave direction out so a piece's open
   and close share a timbre; seed footsteps with `hashSeed('step', stepIndex)`; derive every jitter from the same
   seeds; never call `Math.random` in the audio path. Without an explicit seed the kit falls back to a call counter,

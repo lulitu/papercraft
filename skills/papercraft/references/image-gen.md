@@ -1,32 +1,25 @@
-# Making references with an image tool (optional, only when the user asks)
+# Images for direction, prints and cutouts
 
-How to use an image tool to make references for a project's idea: images that set the direction for its look and its
-elements, in any medium this skill builds (a game or interactive scene, a 2D scene or illustration, a web page or app
-UI, an animation or video). Nothing in this skill depends on it: the work itself is still paper built in code, and
-the paper spec alone is a complete target. SKILL.md section 2 gives the approach in brief; this file goes medium by
-medium.
-
-Read this when: the user asked you to use an image tool and one is available. Without one, the spec is the target and
-`procedural-art.md` makes the prints; you lose nothing essential.
+Use this guide with [optional media](media-generation.md) when the user wants to use an image generator or
+allows one as needed. The same input roles and cutout checks apply to supplied art. Without a generator,
+the paper spec gives the direction and [procedural art](procedural-art.md) makes the prints.
 
 Contents: 1 Rules; 2 What to make, by medium; 3 Writing the prompt; 4 Image inputs and their roles; 5 Explore, then
 converge; 6 A consistent set; 7 Using what you made; 8 Generated images inside the work; 9 What to reject
 
 ## 1. Rules
 
-- **Only when the user asks, and never load-bearing.** Use the tool when the user says to and it is there. Never wait
-  on it, and keep the work complete without any generated image: if a call fails, retry at most once, then stay
-  procedural (`procedural-art.md`).
-- **References first.** The value is direction: how the project looks, what its elements are, how its light and mood
-  feel. Generated images go inside the work only when the user wants that (section 8).
-- **Look at every output.** Keep the calls few, regenerate sparingly, and keep a short log: the prompt, the image
-  inputs, the verdict, what you took from it. Show the user the candidates; their pick decides.
+- **Choose the role first.** A direction frame sets the look. A sheet supplies parts when the user wants them
+  in the work (section 8). For a finished still, check the actual image against the brief at delivery size.
+- **Look at every output.** Keep calls within scope and budget. Follow the media guide for uploads and retries.
+  Note the prompt, the inputs, the verdict and what you took from it. If the user wants to choose, present
+  the candidates together before building on one.
 - **Generated images are idealised.** Steer by them and measure toward them, but the finish line is the user's eye
   and the checks in SKILL.md section 8, never "a critic cannot tell them apart": in the source project, blind critics
   picked the generated frame over the build nearly every time.
-- **Never ship third-party images.** The user's references may be image inputs for what they give (SKILL.md
-  section 2): say in the prompt what to take from each, and that its composition, characters, logos and text are not
-  to be copied. The gallery is never a content input; it may be a STYLE input, craft only (section 4).
+- **Keep references out of the build.** Use approved inputs only for the properties they give (SKILL.md
+  section 2). Keep third-party characters, logos, lettering and compositions out. Gallery images can guide the
+  craft alone (section 4).
 
 ## 2. What to make, by medium
 
@@ -76,25 +69,27 @@ not:
   merge nothing.
 - **Palette and mood:** take its colours and its light, nothing else.
 
-**Always give a style image when the tool takes one.** Words alone do not hold this craft: in two film projects
-all 8 frames made from a careful style description came back as chunky sculpted felt or foam toys, and the builds
-that followed them had nothing reachable to match. The same subjects with three gallery stills attached as style
-inputs came back as thin printed cards on the first try in 2 of 4 frames, and in 4 of 4 once the first good frame
-was added as the main style input. So:
+**Use style images where useful and permitted.** Check the available input slots and sharing permission first.
+Keep required content, layout or keyframes in their intended roles. With a single input, give priority to the
+image that defines the task. Describe any remaining style cues in words (section 3). With no image inputs,
+work from the same description and check for drift before making a set.
 
-- Attach 2-3 of the game's stills from `assets/gallery/` as STYLE inputs: from different worlds, not only the one
-  nearest your brief, and a night still when the frame is dusk or night. A frame from `assets/gallery/range/` can
-  stand beside them when your brief is close to it in kind (an interior, a page UI, a figure sheet): those were made
-  this way (`gallery.md` section 9), so they show what a direction frame should look like.
-- Check how your tool takes image inputs before the first batch: some command-line tools read every argument after
-  the image flag as another image, so the prompt must come first.
+In two film projects all eight frames from text alone looked like sculpted felt or foam toys. Three gallery
+stills brought back thin printed cards in two of four trials. Adding the first good frame as the main style
+input brought the next four into line. Where the tool and the brief allow multiple style inputs, try this.
+
+- Pick 2-3 stills from `assets/gallery/` as style inputs. Favour different worlds, including
+  a night still for dusk or night. A study from `assets/gallery/range/` can help with an interior, a character
+  sheet or a page. Check the source and the caveats in [the gallery](gallery.md#9-studies-beyond-the-game)
+  first. A film strip shows successive poses. Isolate the relevant pose if the task needs a single composition.
+- Check that the intended images were included in the right roles before committing to a batch.
 - Say in the prompt: "the attached images are style references from one handmade paper world; make a new image in
   exactly their visual language; copy only the craft (thin flat die-cut cards, upright round things as two crossed
   cards, volumes as folded boxes, the flat printed illustration with its dark cut line, the matte fibre ground, the
   long lens and its one sharp band); do not copy their scenes, layouts, palettes or subjects, and leave out the
   small figure in the straw hat."
-- Make the first frame that lands in the style the MAIN style input for the rest of the set (name it first), with one
-  gallery still beside it. Give the scale too ("the same toy scale and camera distance as the first image"): a dense
+- Reuse the first frame that lands in the style as the main style input for the rest of the set, optionally
+  with one gallery still. Give the scale too ("the same toy scale and camera distance as the first image"): a dense
   subject such as a town otherwise comes back as thick modelled blocks.
 - Watch for what leaks: the gallery's leaf-and-flower ornament turned up on a viaduct's piers and on train carriages.
   Say what may be printed on each kind of piece (section 6), and check the palette is your brief's.
@@ -102,12 +97,12 @@ was added as the main style input. So:
 The strongest input is the work itself. A target made from a few of your own screenshots, named as the main reference
 for the world, the camera and the light ("a new scene in exactly this visual language, but better"), stays reachable:
 in the source project it became the best target (the "gold" target in `process.md`), and its gaps could be closed
-one by one. Feed the user's references in only for what they give.
+one by one. Use only screenshots and references cleared for the chosen workflow.
 
 ## 5. Explore, then converge
 
-- **Start wide:** a few distinct directions (different palettes, times of day, compositions, readings of the
-  subject), not many versions of one. Show them side by side and let the user choose or combine.
+- **For an open brief,** explore a few distinct palettes, times of day or compositions within scope. Show the
+  alternatives together if the user wants a choice. For a single requested shot, spend the effort on that shot.
 - **Then converge:** make the rest of the set in the chosen direction with the same style description, changing only
   the subject line, and give the chosen image as an input where the tool allows.
 - **Grow designs in steps:** an element seen in its world first, then a design sheet of it (individuals, views or
@@ -172,7 +167,7 @@ a video. Everything above still holds, and:
 
 ## 9. What to reject
 
-Look at every image before you use it, and regenerate when it shows:
+Look at every image before you use it. Reject or fix these issues within the agreed scope.
 - a page, book or board lying on a table, a border, or a room around the work;
 - flat vector art without depth, or a glossy CG render;
 - soft, felt-like paper, or deckled sheets where the work wants crisp card;

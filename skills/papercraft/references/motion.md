@@ -540,10 +540,9 @@ H.setMusicRenderer((sec, sr, from) => renderScoreOffline(SCORE, sec, { sampleRat
 H.start();
 ```
 
-**A film is not the game.** Sections 10 and 12 are tuned for a game played for hours, whose owner kept asking for
-calmer. A film, a trailer or a showpiece is watched once and wants things going on. Two films built with this skill
-mark the ends: one held each scene for 6 s behind a camera that swayed 10 degrees, with sparse life, and its owner
-called it "slow motion"; the next moved in every shot and was accepted.
+**Direct the film around the action.** The source game is played for hours. Its quiet camera gives a player
+room to explore. A short film has to lead the eye. In one early cut the camera swayed ten degrees while each
+scene held for six seconds. Viewers read it as slow motion. Moving with the subject gave the cut momentum.
 
 - **Camera.** One committed move per shot (a crane, a truck beside the subject, an orbit, a dolly, a boom up to a
   wide), eased in and out; a locked frame only when the brief asks for one. Cut between shots on the bars of the
@@ -556,21 +555,62 @@ called it "slow motion"; the next moved in every shot and was accepted.
   and `maxBlur` for each shot so the subject AND the shot's landmark are sharp together, keep `ctx.setFocus` on the
   subject, and compare `focusHeight` with the target's (`measure.py --target`): a film whose landmarks sat in the
   blur measured 0.56 against its key frame's 0.72.
-- **Pace and life.** Holds of 2-3 s at most. Besides the camera and the subject, several things move in every frame:
-  the world's own movers and life (section 12) at a film's density, still paper, still never filling the air. Read
-  it on a contact sheet at 2 frames per second: no two neighbours look alike.
+- **Pace and life.** On a 2 fps contact sheet, read the action with the sound off. Can you tell what changes and
+  why the camera follows it? A hold can give a reveal time to land. If nothing changes for 2-3 seconds, decide
+  what the audience is waiting for. Let the world's own life support the action (section 12).
 - **Light that changes.** `H.mixMood(a, b, k)` applies mood `a` blended `k` (0..1) of the way to mood `b` (names in
   `moods`, `'day'` for the light the world was built with, or mood objects): key, fill, sky, shadow colour, lit
   panes, lamps, haze and grade together, colours mixed in linear light. Call it from the controller or a step hook
   with an eased `k`; `H.lampLights` holds the lamps, to bring them on one by one.
-- **A still at a film time.** `capture.py <project> shot3:time=15.5` is the film's frame at 15.5 s, with cues, camera
-  and light where the video has them. One still per shot is a film's review set.
-- **A loop** (the last frame runs into the first). Make every motion a function of the loop time (`t mod L`), not of
-  state stepped from `restart()`: the kit's springs and `paper-life` start from rest and do not return to it by
-  themselves, and `windSway` does not repeat every L, so pose them from the loop time or keep them still across the
-  seam. Check the camera with `checkContinuity(..., { loop: true })`, compare a still at `time=0` with one a frame
-  before `L`, and export with `--audio --loop` (no fade at the end; render the score without its own fades: `sound.md`
-  section 9).
+- **Review the move.** `capture.py <project> shot3:time=15.5` gives a still at a film time. Check the approach,
+  contact and release around a reveal as well as the still. Use [video review](formats.md#7-video-export) for
+  the final encode, including any [supplied or generated shots](media-generation.md).
+
+**Paper that opens on paper.** For a longer journey, give each mechanism a job in the story. Plan the quiet
+print, the action that activates it, the new shape and where the eye goes next. Try the whole path first with
+plain shapes at the intended camera and tempo. Three useful moves from short films follow.
+
+1. **Build the next surface on the last one.** A train needs the next span of its
+   [paper bridge](../assets/gallery/motion/viaduct.webp) before the front wheel arrives. Work back from
+   contact, leaving time for the deck to settle. Attach the next crease
+   to the moving edge in the parent's coordinates. Check the rails meet as each panel lands. Open smaller
+   structures on that panel once it carries them. A fixed world-space pivot makes the pieces slide apart.
+2. **Pass attention between objects.** Keep the courier's eye and the envelope slot readable until the letter
+   enters. Then follow the letter. Move the camera target and focus between these points. Rehearse with actual
+   foreground pieces, since a fish or bunting can cover the eyes for only a few frames. Check each aspect from
+   its own camera. Move the obstructing piece, retime its path or change the camera arc. Keep deliberate wipes.
+3. **Match a printed detail.** A [star in a carp's eye](../assets/gallery/motion/star.webp) can fill the
+   lens, then recede inside the eye of a dragon. Align the mark's screen position, size, angle, light
+   and direction of travel across the cut. Use the same trick to
+   return to the opening print of a looping story. A matching colour alone will leave a visible jump.
+
+**Rehearse a sightline.** For a scripted camera, put named `THREE.Object3D` markers at the details the viewer
+needs to see. Parent them to the moving pieces. In a review run, call `checkSightlines` from
+`papercraft/lib/paperkit-3d.js` at the end of the camera controller, after setting the pose.
+
+```js
+// Inside the controller, during the handoff only. Pass foreground groups, leaving out the actor.
+if (t >= 3 && t < 4.5) {
+  const view = checkSightlines(ctx.camera, { eye: eyeMark, slot: slotMark }, [flags, branches]);
+  if (!view.ok) console.warn(t, view.issues);
+}
+```
+
+A mark can also be a world-space `THREE.Vector3`. The result flags hidden, offscreen and blocked points and
+names the first blocking mesh. `view.screen.eye` gives the projected point as fractions from the top left for
+safe-area checks. Name the foreground meshes, inspect flagged frames and switch the check off for export.
+Rays see triangle geometry. A hole drawn into a texture can still register a hit. Verify in the render.
+
+**Loop timing.** Make the pose at the end of the cycle match its start, including speed and direction. Use
+periodic time for camera, focus, lights, wind and background life. Springs that start from rest need an authored
+return or a settled interval. Check the path with `checkContinuity(..., { loop: true })`, then watch the encoded
+join twice with sound. A hold, a reversal or a new shadow can slip past a position check.
+
+- Use exactly one cycle of frames. For 45 s at 30 fps that is 1,350 frames. A renderer sampling from zero takes
+  times 0 through 44.9667 s. The kit's `capture.py` steps before recording, so the equivalent scene times run
+  from 1/30 through 45 s. Never append an extra copy of the opening pose.
+- `capture.py --audio --loop` keeps the music unfaded. Build a score that wraps, including any reverb tail
+  ([sound](sound.md) section 9). Inspect the picture separately with `review_video.py --loop`.
 
 **Timing in frames.** Either key the tables in section 3 directly, or run the same simulation with `dt = 1/fps` per
 rendered frame (never wall time) and `settle()` for stills. Both templates expose `window.__papercraft` with `step`,
@@ -586,7 +626,8 @@ frames at 24 fps: rise upright f6-7, peak f7, first dip f9-10, still f25-26; fal
 3. At least 2 s of idle life: sway, drift, a walking figure, the world's own life (section 12).
 
 Rules from a batch of demo clips:
-- Reveal once. Only the first shot rises from fully flat; later shots open already risen and alive.
+- For a single reveal, let later shots open already risen and alive. In a chain of reveals, carry the earlier
+  folds forward and let the next construction open from them.
 - At most one camera move per shot: locked with drift, a slow truck beside the walking hero, or a slow pull-back
   while the reveal grows at the frame edges. Glides between framings take ~0.9 s.
 - Overlays and edit graphics slide or fold in like paper; a slow scale-up of cards was rejected as "slow and bad

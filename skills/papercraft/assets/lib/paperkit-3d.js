@@ -296,6 +296,50 @@ export function cardClips(root, { tol = 0.004, grid = 12 } = {}) {
   return out;
 }
 
+/**
+ * Rehearse one camera pose. marks maps names to Object3D anchors or world-space Vector3 points.
+ * Pass only potential foreground blockers (Object3D roots). Rays hit triangle geometry, including
+ * transparent holes in a printed texture. Confirm those hits in the render. No camera or pose changes.
+ * screen[name] = [x,y] in frame fractions from the top left. See references/motion.md section 11.
+ */
+export function checkSightlines(camera, marks, blockers = []) {
+  const issues = [], screen = Object.create(null), meshes = [];
+  const visible = (node) => {
+    for (let o = node; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  };
+  for (const root of blockers) {
+    if (!visible(root)) continue;
+    root.updateWorldMatrix(true, true);
+    root.traverseVisible((o) => { if (o.isMesh) meshes.push(o); });
+  }
+  const eye = new THREE.Vector3(), ray = new THREE.Raycaster();
+  const forward = camera.getWorldDirection(new THREE.Vector3());
+  ray.layers.mask = camera.layers.mask;
+  for (const [name, mark] of Object.entries(marks)) {
+    if (mark.isVector3) eye.copy(mark);
+    else if (!visible(mark)) { issues.push({ name, kind: 'hidden' }); continue; }
+    else mark.getWorldPosition(eye);
+    const depth = -eye.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    const p = eye.clone().project(camera);
+    if (!(depth >= camera.near && depth <= camera.far && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1)) {
+      issues.push({ name, kind: 'offscreen' });
+      continue;
+    }
+    screen[name] = [(p.x + 1) / 2, (1 - p.y) / 2];
+    if (!meshes.length) continue;
+    ray.setFromCamera(p, camera);
+    ray.near = camera.near / ray.ray.direction.dot(forward);
+    ray.far = eye.distanceTo(ray.ray.origin) - 1e-6;
+    const hit = ray.intersectObjects(meshes, false).find(({ object, face }) => {
+      const m = Array.isArray(object.material) ? object.material[face.materialIndex] : object.material;
+      return m.visible && !(m.transparent && m.opacity === 0);
+    });
+    if (hit) issues.push({ name, kind: 'blocked', by: hit.object.name || hit.object.parent?.name || hit.object.id });
+  }
+  return { ok: issues.length === 0, screen, issues };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // motion: springs and hinges
 // ---------------------------------------------------------------------------------------------------------------

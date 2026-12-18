@@ -35,7 +35,8 @@ construction with `H.walk.add(node)`, names places in `H.spots`, sets its hero i
 - **In your own folder.** Copy `assets/lib/` (and `assets/examples/` only if you import one) and `harness.js`, keep
   the harness as it is, and in your page's import map point `"papercraft/"` at the folder that holds `lib/` (the
   template maps it to `../../`) and `"three"` at three r187 (the template's `index.html` uses the jsDelivr build);
-  your scene imports `papercraft/lib/paperkit-3d.js` and `./harness.js`.
+  your scene imports `papercraft/lib/paperkit-3d.js` and `./harness.js`. For an offline build, point `"three"`
+  to a local copy of that release and keep its imported modules alongside it. Test with networking disabled.
 - **`?test`** (workflow step 2): the harness sets `H.flags.TEST`, pulls the camera in to `testView` (38 units, target
   [3, 1.5, -6]) and turns walking off. Your scene branches on the flag and builds only the hero, the printed ground and
   2-4 test cards near that target (the example scene's section 4); without that branch `?test` shows the whole world.
@@ -167,6 +168,9 @@ The capture hook `window.__papercraft` has:
 - sound: `flapEvents` (the paper sounds logged so far) and `renderAudio(seconds, { from })` (the offline paper stem
   and, with `H.setMusicRenderer`, the score: what `capture.py --audio` calls);
 - and `post`, `scene`, `camera`, `walk`, `view`, `target` for inspection.
+
+For scripted shots and custom puppets, import `checkSightlines` from `paperkit-3d.js` to check a moving
+detail against selected foreground pieces ([motion](motion.md) section 11). It runs only when called.
 
 `scripts/capture.py <project> [shots] --size <format>` drives all of it headless (overview, midrise, test, key,
 mood=, look=, spot=, walk=, at=, hold=, video=, route=, timeline=, time=: a still at a film time) and prints the

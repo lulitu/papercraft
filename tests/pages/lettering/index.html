@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Card lettering checks</title>
+<link rel="icon" href="data:,">
+<body>
+<script type="module">
+import { printCard } from '../../../skills/papercraft/assets/lib/paperkit-2d.js';
+
+const checks = [], check = (name, ok) => checks.push({ name, ok });
+const outline = [[0, 0], [10, 0], [10, 4], [0, 4]];
+function card(paint, scale = 1) {
+  const { canvas } = printCard(outline, {
+    scale, pxPerUnit: 64, tooth: 0, paint(P) { P.fill('#ffffff'); paint(P); },
+  });
+  const w = canvas.width, h = canvas.height, pixels = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+  let left = w, right = -1;
+  for (let i = 0; i < w * h; i++) {
+    if (pixels[4 * i] < 150 && pixels[4 * i + 3]) {
+      left = Math.min(left, i % w);
+      right = Math.max(right, i % w);
+    }
+  }
+  return { canvas, left, right, width: Math.max(0, right - left + 1), pixels };
+}
+const same = (a, b) => a.pixels.every((v, i) => b.pixels[i] === v);
+
+// Compare with the same browser's native, manually oriented label to allow for different system fonts.
+function parts(mode) {
+  return card(P => P.parts(g => {
+    g.font = '0.5px Arial';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeStyle = g.fillStyle = '#111111'; g.lineWidth = 0.04;
+    if (mode === 'restore') { g.save(); g.font = '1.25px Arial'; g.restore(); }
+    if (mode === 'manual') {
+      g.save(); g.translate(5, 2); g.scale(1, -1); g.fillText('PAPERTRAILS', 0, 0); g.restore();
+    } else if (mode === 'limit') g.fillText('PAPERTRAILS', 5, 2, 3);
+    else if (mode === 'stroke') g.strokeText('PAPERTRAILS', 5, 2, 3);
+    else g.fillText('PAPERTRAILS', 5, 2);
+  }));
+}
+const base = parts(), limited = parts('limit'), stroke = parts('stroke');
+check('parts keeps upright lettering and respects an existing flip', base.width > 0 && same(base, parts('manual')));
+check('parts honours font restoration', same(base, parts('restore')));
+check('fillText keeps maxWidth in card units', limited.width > 96 && limited.width <= 194);
+check('strokeText prints at the requested width', stroke.width > 96 && stroke.width <= 198);
+
+const label = (value, opts = {}, scale = 1) => card(P => P.text(value, 5, 2, {
+  align: 'start', size: 0.5, maxWidth: 3, ...opts,
+}), scale);
+const ar = label('واحة الورق'), raised = label('واحة الورق', { layer: true });
+check('Arabic text starts at the right edge', ar.width > 0 && ar.right <= 323);
+check('layered lettering has a visible cut effect', raised.width > 0 && !same(ar, raised));
+check('mixed labels follow the first letter', label('12 Paper ورق').left >= 317);
+check('explicit direction wins', label('واحة الورق', { dir: 'ltr' }).left >= 317);
+const wide = label('PAPERTRAILS PAPERTRAILS', {}, 2);
+check('maxWidth scales with the print', wide.width > 300 && wide.width <= 388);
+document.body.append(base.canvas, limited.canvas, stroke.canvas, ar.canvas, raised.canvas, wide.canvas);
+window.checks = checks;
+</script>
