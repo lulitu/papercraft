@@ -1,4 +1,4 @@
-# Gallery of paper worlds, studies and transitions
+# Five worlds, one papercraft style
 
 Read this when: starting any world (after reading the brief, before writing the paper spec), when the user gives you
 references, or when your world starts to look like the template's example.
@@ -12,11 +12,11 @@ things:
 - **The range.** The same style makes five worlds that share no palette, no ground, no buildings and no weather. Only
   the way things are built, printed, lit, framed and moved stays the same (section 8).
 
-Open [the album](../assets/gallery/index.html) locally to browse all three collections. **Worlds** pairs each
-game scene with a close-up. **Studies** covers fourteen concept images and two working examples (section 9).
-**Motion** has [six transitions](#10-paper-in-motion) with stills and clips from rendered 3D films (section 10).
-Look at one relevant example at a time. A still of a half-open structure can answer a geometry question that
-a view of the completed scene leaves open.
+Open [the album](../assets/gallery/index.html) locally. **Worlds** opens on Pine Forest from Papertrails.
+Compare the play view with the close-up, then look at a different world. Choose **See the fold** for a
+[working example](#the-template-fold) from the 3D template. **Studies** holds [sixteen concepts and two
+separate captures](#9-studies-beyond-the-game). **Motion** starts with the template and continues with
+[six advanced film examples](#10-paper-in-motion).
 
 Keep the subjects, colours and layouts in their own worlds. The small figure in
 a straw hat is that game's player: design your own (`mechanisms.md` section 12). The palettes below were measured on
@@ -218,19 +218,14 @@ None of it is in the gallery. Only the method is.
 Look for a reference that solves one problem in the brief. A city at night might borrow the lamp spacing
 of the harbour and the contrast of the mine. Invent the city's own buildings, ornament and palette.
 
-**Two working examples.** The [railway](../assets/gallery/range/railway-rising.jpg) is a widescreen render
-of a moving three.js scene. Read the gap in the rails just ahead of the engine and follow the same fold
-in section 10. The [paper interface](../assets/gallery/range/paper-ui.jpg) is a browser capture. Open
-[the local album](../assets/gallery/index.html) to try the controls. Its live labels, printed rules, mounted
-pictures and pressed states are in `album.css` and `album.js` alongside the page.
-
-**Fourteen concept images.** These used an image tool with the game stills as craft references. They help
-with direction. The right column identifies details that need translating into physical cards. For look checks
-and measurement use the game captures above. For permitted image inputs see [the image guide](image-gen.md)
-section 4.
+**Sixteen concept images.** An image tool made these studies using the game's stills as style inputs.
+Use them to explore other subjects or as an extra reference beside the game stills
+([image guide](image-gen.md#4-image-inputs-and-their-roles)). The right column flags details that need
+translating into physical cards. Judge finished builds and calibrate measurements against the game captures.
 
 | Frame | What to study | What to change in a build |
 |---|---|---|
+| [railway-rising.jpg](../assets/gallery/range/railway-rising.jpg) | A world mid-rise. The page is still a pencil print ahead of the train, the half-raised cards show their kraft backs and everything behind it stands upright. | The half-risen cards lean on a strut. Turn them on a base hinge. |
 | [harbour-dusk.jpg](../assets/gallery/range/harbour-dusk.jpg) | dusk: lit window panes, lamp pools on the printed quay, boats as cards standing in slots on printed water | the quay's kerb stones are small blocks |
 | [night-country.jpg](../assets/gallery/range/night-country.jpg) | a whole map at night from a high wide camera: a lit line through dark land, hills as flat layered cards | the bridge reads as one modelled solid |
 | [reef.jpg](../assets/gallery/range/reef.jpg) | no buildings at all: crossed corals and kelp, fish as cards on thin stalks, printed sand ripples, a cool key | the boat's hull and the tube sponge are modelled |
@@ -243,12 +238,43 @@ section 4.
 | [bakery-interior.jpg](../assets/gallery/range/bakery-interior.jpg) | an interior: a room with no ceiling, its back walls two large printed cards, furniture as folded boxes | none worth noting |
 | [crystal-mine.jpg](../assets/gallery/range/crystal-mine.jpg) | a world lit by its own pieces: glowing crossed crystals and lanterns, coloured pools on a dark ground | the rock walls read as torn layered sheets |
 | [canal-town.jpg](../assets/gallery/range/canal-town.jpg) | water as streets: canals printed into the page, footbridges that are built ground, boats in slots | the bridges' balustrades are modelled |
+| [paper-ui.jpg](../assets/gallery/range/paper-ui.jpg) | A flat, frontal page on cream stock with a neatline, a printed band with a torn edge, raised cards, a raised and a pressed button, cut-paper icons and blank rules for text. | The cards' edges are soft and embossed. Cut them crisp with a short shadow ([paper UI](paper-ui.md)). |
 | [figure-sheet.jpg](../assets/gallery/range/figure-sheet.jpg) | a figure designed as its parts, each from the front, the side and the back, ready to be built as cards (`image-gen.md` section 6) | none worth noting |
 | [material-close.jpg](../assets/gallery/range/material-close.jpg) | the material at macro distance: card thickness at the cut edge, the dark line and the lit highlight, the layered print, hinge tabs, fibre, a coloured shadow | none worth noting |
 
+**Two working examples.** The [night viaduct](../assets/gallery/examples/railway-viaduct.jpg) shows a
+moving bridge. Read the gap in the rails just ahead of the engine and follow the fold in section 10.
+The [album interface](../assets/gallery/examples/album-interface.jpg) shows the earlier album in a browser.
+Try the live labels, mounted pictures and pressed states in [the local album](../assets/gallery/index.html).
+
+### The template fold
+
+These three views come from the [3D countryside template](../assets/templates/popup-3d/scene.js).
+Watch the cottage beside the traveller. The base of its wall stays on the page as the roof lifts.
+The shadow grows away from the crease, then settles as the far cottages rise.
+
+| [0.00 s](../assets/gallery/examples/countryside-flat.webp) | [0.85 s](../assets/gallery/examples/countryside-rise.webp) | [3.20 s](../assets/gallery/examples/countryside-standing.webp) |
+|---|---|---|
+| ![Printed cards lying on the page](../assets/gallery/examples/countryside-flat.webp) | ![The near cottage and tree turning on their creases](../assets/gallery/examples/countryside-rise.webp) | ![Both cottages standing with shadows on the page](../assets/gallery/examples/countryside-standing.webp) |
+
+[Play the four-second template capture with paper sounds](../assets/gallery/examples/countryside.mp4).
+To repeat the views, open the served template at 1600 × 900. Use the capture hook at each of 0, 0.85 and 3.2 s.
+
+```js
+const page = window.__papercraft;
+function showFold(seconds) {
+  page.restart();
+  page.place(8, 0);          // traveller clear of the folded fence
+  page.look(2, -2.4, 60, 1);
+  page.step(seconds, 60);
+}
+showFold(0.85);
+```
+
 ## 10. Paper in motion
 
-These excerpts come from six animated 3D paper sets. The four images in each strip are selected moments.
+These six advanced examples show how to stage a particular action in a film. Keep the game worlds as the
+reference for material and scale in a walking scene. The four images in each strip are selected moments.
 They are spaced for the action. Play the clip to judge pacing, focus and sound. The times below are seconds
 from the start of the excerpt. To try a mechanism, block it out with plain card, then add the print once the
 motion reads. See [film direction](motion.md#11-animation-and-video-non-interactive) and
@@ -271,6 +297,7 @@ enough does the whale rise from it. Carry the corner ornament round with each pa
 
 The star and its neighbouring dots keep their positions as the camera pushes in. Exchange the two articulated
 figures while the pupil fills the screen. Pull back along the same line to reveal a change in scale and silhouette.
+This is a match cut. For a visible transformation, keep the pieces in view as they fold from one shape into the next.
 
 ### Ground that moves · Night Mail to the Moon
 
@@ -279,7 +306,7 @@ figures while the pupil fills the screen. Pull back along the same line to revea
 [Play 4 seconds](../assets/gallery/motion/viaduct.mp4) · 0.2 / 1.3 / 2.4 / 3.6
 
 Two parallel arch panels carry a level strip of track. Read the approaching gap from above, then come down to
-wheel height to confirm contact. Compare the [wide view](../assets/gallery/range/railway-rising.jpg) with
+wheel height to confirm contact. Compare the [wide view](../assets/gallery/examples/railway-viaduct.jpg) with
 the third square frame. Both show the last section on its way up.
 
 ### Telescoping layers · The Great Cake Caper

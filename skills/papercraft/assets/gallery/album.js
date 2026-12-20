@@ -1,6 +1,6 @@
 // Classic script and relative files so the collection opens directly from a local folder.
 'use strict';
-const motion = [
+const films = [
   ['atlas', 'The Library Below the Tide', 'Nested folds', 10.2, ['Cover', 'Unfold', 'Rise', 'Flight'],
     'Open the atlas along its spine. Let the pages spread into a stage, then lift the whale from the centre fold.'],
   ['star', 'The Dragon Gate', 'Match cut', 4.8, ['Carp', 'Star', 'Eye', 'Dragon'],
@@ -14,19 +14,28 @@ const motion = [
   ['watch', 'Through the Watch', 'Camera passage', 5.2, ['Dial', 'Hinge', 'Leap', 'Fall'],
     'Hinge the dial out of the way. Follow Alice through rings of printed gears, keeping the centre clear as the nearest ring passes the lens.'],
 ].map(([id, title, kind, duration, labels, notes]) =>
-  ({ id, title, kind, duration, labels, notes, src: 'motion/' + id + '.webp', clip: 'motion/' + id + '.mp4' }));
+  ({ id, title, kind, duration, labels, notes, strip: true, src: 'motion/' + id + '.webp', clip: 'motion/' + id + '.mp4' }));
+
+const motion = [{
+  id: 'countryside', title: 'From Page to Village', kind: '3D template', duration: 4,
+  notes: 'Follow the red roof beside the path. The wall turns on its bottom crease, the roof folds into place and the shadow spreads across the page.',
+  labels: ['Flat', 'Rising', 'Standing'],
+  views: ['flat', 'rise', 'standing'].map(pose => 'examples/countryside-' + pose + '.webp'),
+  clip: 'examples/countryside.mp4',
+}, ...films];
 
 const worlds = [
-  ['pine-forest', 'Pine Forest', 'Notice how the staggered tree crowns frame a patch of moss. A cluster of red mushrooms leads the eye through layers of green.'],
+  ['pine-forest', 'Pine Forest', 'In Papertrails, two slotted cards make each pine. Look closely at the cut edges, the printed needles and the shadow where the trunk meets the moss.'],
   ['desert-oasis', 'Desert Oasis', 'The tents, palms and dunes all break the horizon of the next patch of sand. A few cool pools carry the eye between them.'],
   ['snow-hamlet', 'Snow Hamlet', 'A small lit window can carry an entire night scene. Compare the shadows on the daytime snow with the cool blue pool around the cabin.'],
   ['spring-gardens', 'Spring Gardens', 'Layer blossoms over the tree crowns and archways. Leave breaks in the hedge so the path through the garden reads at play distance.'],
   ['autumn-farmland', 'Autumn Farmland', 'Patches of ochre and brick red lead from the little farmhouses to the orchard. Vary the branch shapes between neighbouring trees.'],
-].map(([id, title, notes]) => ({ id, title, kind: 'Game capture', notes, src: id + '.jpg',
+].map(([id, title, notes]) => ({ id, title, kind: 'Game capture', notes,
+  views: [id + '.jpg', id + '-close.jpg', ...(id === 'snow-hamlet' ? [id + '-night.jpg'] : [])],
   labels: id === 'snow-hamlet' ? ['Play view', 'Detail', 'Night'] : ['Play view', 'Detail'] }));
 
 const studies = [
-  ['railway-rising', 'A Railway in Motion', 'Watch the right edge of the track. The arch is turning on two parallel creases while its deck travels up to meet the engine.', 'Scene render'],
+  ['railway-rising', 'A Railway Rising', 'Read from right to left. Pencil lines become half-raised cards with kraft backs, then a standing village. In a build, hinge the cards at the base instead of propping them up.'],
   ['material-close', 'Edge & Fibre', 'The slotted shrub shows two planes at once. Compare the lit paper edge with the narrow dark line on the shaded side.'],
   ['figure-sheet', 'The Lantern Keeper', 'A front, profile and back keep the cap and coat consistent. Cut the arm separately and put its pivot inside the shoulder.'],
   ['bakery-interior', 'The Bakery', 'Use two standing walls and leave the ceiling open. Fold the display case and oven from boxes and stage the figures between them.'],
@@ -38,13 +47,20 @@ const studies = [
   ['harbour-dusk', 'The Last Ferry', 'Small lantern pools guide the eye along the quay. A thin slotted hull and a separate mast give each boat a clean silhouette.'],
   ['jungle-ruin', 'The Hidden Stair', 'Stack the temple in cut steps. Reserve one clear run up its face and let broad leaves break the silhouette on either side.'],
   ['night-country', 'After Sundown', 'At this scale a line of warm dots can mark a whole route. Fold the bridge in sections and keep the surrounding hills quiet.'],
-  ['paper-ui', 'The Reference Album', 'The page you are using is built from live text, printed rules and cut-paper controls. Inspect the corners, the pressed frame and the page stock.', 'Interface capture'],
+  ['paper-ui', 'Paper Controls', 'Compare the raised and pressed buttons below the three cards. Keep the torn band and cut-paper icons. Give the cards crisper edges and shorter shadows in a build.'],
   ['reef', 'Underwater Garden', 'Mount the kelp on crossing planes and let the fish travel between them. Print the ridges of sand into the floor.'],
   ['space-station', 'Orbital Station', 'Use folded prisms for round tanks. Repeat the deck markings across the catwalk to make the walkable route clear.'],
   ['volcano-island', 'The Fire Island', 'Layer the mountain from dark to light. Cut the plume into separate curls and repeat the lava colour in the printed water.'],
-].map(([id, title, notes, kind = 'Concept art']) => ({ id, title, notes, kind, src: 'range/' + id + '.jpg' }));
+].map(([id, title, notes]) => ({ id, title, notes, kind: 'Concept art', src: 'range/' + id + '.jpg' }));
 
-const sets = { motion, worlds, studies };
+studies.push(
+  { id: 'railway-viaduct', title: 'The Rising Viaduct', kind: 'Scene render', src: 'examples/railway-viaduct.jpg',
+    notes: 'Watch the right edge of the track. The arch is turning on two parallel creases while its deck travels up to meet the engine.' },
+  { id: 'album-interface', title: 'The Reference Album', kind: 'UI capture', src: 'examples/album-interface.jpg',
+    notes: 'An earlier edition of this album. Compare the raised arrow buttons with the pressed print under the selected frame.' },
+);
+
+const sets = { worlds, studies, motion };
 const find = selector => document.querySelector(selector);
 const video = find('video'), still = find('#still'), play = find('#play'), index = find('dialog');
 let section, item, current;
@@ -55,8 +71,8 @@ const label = (i) => String(i + 1).padStart(2, '0');
 function picture(el, entry, i) {
   const image = new Image();
   image.alt = '';
-  image.src = entry.src.replace('.jpg', ['', '-close', '-night'][i] + '.jpg');
-  if (entry.clip) {
+  image.src = entry.views ? entry.views[i] : entry.src;
+  if (entry.strip) {
     image.style.width = (2060 / 512 * 100) + '%';
     image.style.left = (-i * 516 / 512 * 100) + '%';
   }
@@ -82,13 +98,14 @@ function showFrame(i) {
 
 function showPage() {
   const [set, id] = location.hash.slice(1).split('/');
-  section = Object.hasOwn(sets, set) ? set : 'motion';
+  section = Object.hasOwn(sets, set) ? set : 'worlds';
   const items = sets[section];
   current = Math.max(0, items.findIndex(entry => entry.id === id));
   item = items[current];
   if (index.open) index.close();
   document.title = item.title + ' · Papercraft';
   document.body.dataset.set = section;
+  document.body.toggleAttribute('data-strip', !!item.strip);
   document.querySelectorAll('nav a').forEach(link => {
     if (link.dataset.set === section) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -108,13 +125,14 @@ function showPage() {
     button.onclick = () => { showFrame(i); revealStage(); };
     keys.append(button);
   }
+  find('#fold').hidden = section !== 'worlds';
   play.hidden = !item.clip;
   find('#length').textContent = item.clip ? item.duration.toFixed(1) + ' s' : '';
-  find('#open span').textContent = item.clip ? 'Open strip' : 'Full image';
+  find('#open span').textContent = item.strip ? 'Open strip' : 'Full image';
   video.removeAttribute('src');
   video.load();
-  video.setAttribute('aria-label', item.title + ', excerpt with music and paper sounds');
-  showFrame(item.clip ? 3 : 0);
+  video.setAttribute('aria-label', item.title + (item.strip ? ', excerpt with music and paper sounds' : ', template with paper sounds'));
+  showFrame(item.strip ? 3 : 0);
   if (location.hash) window.scrollTo(0, 0);
 }
 
@@ -149,7 +167,8 @@ find('#browse').onclick = () => {
   list.replaceChildren();
   for (const entry of sets[section]) {
     const link = document.createElement('a'), thumb = document.createElement('span');
-    picture(thumb, entry, entry.clip ? 3 : 0);
+    if (entry.clip && !entry.strip) link.className = 'template';
+    picture(thumb, entry, entry.strip ? 3 : 0);
     link.href = url(entry);
     link.append(thumb, entry.title);
     link.onclick = () => index.close();

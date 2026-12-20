@@ -281,7 +281,10 @@ Other pairs:
 
 ## 6. Web pages and app UIs
 
-Try [the local album](../assets/gallery/index.html) and compare its [720p capture](../assets/gallery/range/paper-ui.jpg).
+Start with the [paper controls study](../assets/gallery/range/paper-ui.jpg). Compare the depth of the raised
+and pressed buttons. Keep the cut edges crisp and the contact shadows short.
+
+Try [the local album](../assets/gallery/index.html) and compare [an earlier 720p capture](../assets/gallery/examples/album-interface.jpg).
 The picture has a tilted mount with four folded corners. Choose a frame to see the selected print press into
 the sheet. Launch the clip to see the mount straighten and clear the video controls. The page works from a
 local folder. Its [styles](../assets/gallery/album.css) and [controls](../assets/gallery/album.js) are small

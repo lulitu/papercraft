@@ -11,9 +11,10 @@ converge; 6 A consistent set; 7 Using what you made; 8 Generated images inside t
 
 - **Choose the role first.** A direction frame sets the look. A sheet supplies parts when the user wants them
   in the work (section 8). For a finished still, check the actual image against the brief at delivery size.
-- **Look at every output.** Keep calls within scope and budget. Follow the media guide for uploads and retries.
-  Note the prompt, the inputs, the verdict and what you took from it. If the user wants to choose, present
-  the candidates together before building on one.
+- **Keep optional studies optional.** If a call fails, check its status first. Retry at most once within the
+  agreed budget, then continue procedurally. If the image itself is required, report what is missing.
+- **Look at every output.** Note the prompt, the inputs, the verdict and what you took from it. Show the user
+  the alternatives together before building on one. Their choice decides unless they asked you to choose.
 - **Generated images are idealised.** Steer by them and measure toward them, but the finish line is the user's eye
   and the checks in SKILL.md section 8, never "a critic cannot tell them apart": in the source project, blind critics
   picked the generated frame over the build nearly every time.
@@ -69,27 +70,29 @@ not:
   merge nothing.
 - **Palette and mood:** take its colours and its light, nothing else.
 
-**Use style images where useful and permitted.** Check the available input slots and sharing permission first.
-Keep required content, layout or keyframes in their intended roles. With a single input, give priority to the
-image that defines the task. Describe any remaining style cues in words (section 3). With no image inputs,
-work from the same description and check for drift before making a set.
+**Give the tool a style image whenever it can take one and sharing is permitted.** For a new direction
+frame, attach 2-3 game stills from different worlds in `assets/gallery/` for craft alone. Include the night
+view for dusk or night. Use a workflow that accepts images when the user has allowed one and it is available.
 
 In two film projects all eight frames from text alone looked like sculpted felt or foam toys. Three gallery
 stills brought back thin printed cards in two of four trials. Adding the first good frame as the main style
-input brought the next four into line. Where the tool and the brief allow multiple style inputs, try this.
+input brought the next four into line.
 
-- Pick 2-3 stills from `assets/gallery/` as style inputs. Favour different worlds, including
-  a night still for dusk or night. A study from `assets/gallery/range/` can help with an interior, a character
-  sheet or a page. Check the source and the caveats in [the gallery](gallery.md#9-studies-beyond-the-game)
-  first. A film strip shows successive poses. Isolate the relevant pose if the task needs a single composition.
+- A study from `assets/gallery/range/` can sit beside the game stills for an interior, a character sheet
+  or a page. Check the caveats in [the gallery](gallery.md#9-studies-beyond-the-game) first. A film strip
+  shows successive poses. Use it to study movement.
+- **Limited inputs.** Reserve the user's required references and keyframes for their intended roles.
+  With room for one style input, use the chosen frame or, before there is one, a game still. With no
+  permitted style slot, use the description in section 3. Record the constraint and compare the result
+  locally with the game stills before continuing. Keep private material local unless sharing is authorised.
 - Check that the intended images were included in the right roles before committing to a batch.
 - Say in the prompt: "the attached images are style references from one handmade paper world; make a new image in
   exactly their visual language; copy only the craft (thin flat die-cut cards, upright round things as two crossed
   cards, volumes as folded boxes, the flat printed illustration with its dark cut line, the matte fibre ground, the
   long lens and its one sharp band); do not copy their scenes, layouts, palettes or subjects, and leave out the
   small figure in the straw hat."
-- Reuse the first frame that lands in the style as the main style input for the rest of the set, optionally
-  with one gallery still. Give the scale too ("the same toy scale and camera distance as the first image"): a dense
+- Reuse the chosen frame as the main style input for the rest of the set, with one game still beside it.
+  Give the scale too ("the same toy scale and camera distance as the first image"): a dense
   subject such as a town otherwise comes back as thick modelled blocks.
 - Watch for what leaks: the gallery's leaf-and-flower ornament turned up on a viaduct's piers and on train carriages.
   Say what may be printed on each kind of piece (section 6), and check the palette is your brief's.
@@ -101,8 +104,8 @@ one by one. Use only screenshots and references cleared for the chosen workflow.
 
 ## 5. Explore, then converge
 
-- **For an open brief,** explore a few distinct palettes, times of day or compositions within scope. Show the
-  alternatives together if the user wants a choice. For a single requested shot, spend the effort on that shot.
+- **For an open brief,** explore a few distinct palettes, times of day or compositions within scope. Settle
+  the choice as in section 1. For a single requested shot, spend the effort on that shot.
 - **Then converge:** make the rest of the set in the chosen direction with the same style description, changing only
   the subject line, and give the chosen image as an input where the tool allows.
 - **Grow designs in steps:** an element seen in its world first, then a design sheet of it (individuals, views or

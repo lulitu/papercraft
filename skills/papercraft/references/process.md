@@ -100,15 +100,15 @@ of scope, because critics will ask for it.
 
 ## 2. Pick ONE target and measure it
 
-For judging frames, one concrete target beats a mood board (a mood board still gives the theme and the designs:
-`SKILL.md` section 2); the gallery (`references/gallery.md`) is the quality bar, never a content target. In order of
-preference:
+Judge frames against one concrete target. A mood board still gives the theme and designs (`SKILL.md` section 2).
+The five game worlds in [the gallery](gallery.md) set the quality bar for the craft. Choose a target in order
+of preference:
 1. An image the owner picks or supplies.
 2. If image generation is authorised, an image based on approved screenshots of the build ("this world, in
-   this exact visual language, but better") or, before there is a build, on permitted style inputs
-   (`image-gen.md` section 4). It stays reachable. Idealised targets generated from words alone could
-   not be matched: blind critics picked the build as the imitation in 25 of 26 trials, and the "fool the critic" loop
-   could not end on its own.
+   this exact visual language, but better") or, before there is a build, on the game's stills as style inputs
+   ([image roles and limits](image-gen.md#4-image-inputs-and-their-roles)). It stays reachable.
+   Idealised targets generated from words alone proved unreachable. Blind critics picked the build as the
+   imitation in 25 of 26 trials, and the "fool the critic" loop could not end on its own.
 3. Real photos of paper objects, for material truth only (edge width, penumbra, fibre). They are trivially identified
    as "the original" by context (hands, sleeves, printed titles), so never use them as the blind A/B reference.
 4. No images allowed or available: a **written target**. The style card, the reference numbers in step 6, and a palette

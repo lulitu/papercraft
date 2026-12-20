@@ -43,7 +43,9 @@ move the work to another provider or start a paid retry outside the agreed scope
 ## 3. Choose the smallest useful output
 
 **Images for direction, parts or a final still.** For a direction frame, use the play camera, the film's actual
-lens or the page's frontal view. For an editable piece, ask for separated front views with clear gaps and no
+lens or the page's frontal view. Follow [the style input rules](image-gen.md#4-image-inputs-and-their-roles)
+from the first frame. Show alternatives together for the user's choice unless they delegated it.
+For an editable piece, ask for separated front views with clear gaps and no
 cast shadows. Check the cut line, holes, palette and reading order before mounting art with `imageCard`.
 [Image prompts and cutouts](image-gen.md) covers input roles, character sheets, `extract_cutouts.py` and textures.
 Keep UI labels and exact marks editable in the page.

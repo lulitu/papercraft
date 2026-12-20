@@ -5,9 +5,20 @@ An agent skill for building games, interactive scenes, web pages, animations and
 a printed ground, soft layered shadows coloured by the world, a tilt-shift macro lens looking down into the world,
 calm hinge motion and soft paper sounds.
 
-[![An atlas opens into a paper stage and a whale lifts out of the page](skills/papercraft/assets/gallery/motion/atlas.webp)](skills/papercraft/references/gallery.md#10-paper-in-motion)
+[![A traveller among slotted pines, red toadstools and fallen logs on printed moss](skills/papercraft/assets/gallery/pine-forest.jpg)](skills/papercraft/assets/gallery/pine-forest-close.jpg)
 
-*The Library Below the Tide* · [Play the 10.2-second excerpt](skills/papercraft/assets/gallery/motion/atlas.mp4) · [See all six transitions](skills/papercraft/references/gallery.md#10-paper-in-motion)
+*Pine Forest, from [Papertrails](https://github.com/xikhar/papertrails).* The
+[five worlds from the original game](skills/papercraft/references/gallery.md) set the quality bar.
+
+<p align="center">
+  <a href="skills/papercraft/assets/gallery/examples/countryside-flat.webp"><img width="32%" src="skills/papercraft/assets/gallery/examples/countryside-flat.webp" alt="Flat. Roofs, trees and fences lie on the printed ground."></a>
+  <a href="skills/papercraft/assets/gallery/examples/countryside-rise.webp"><img width="32%" src="skills/papercraft/assets/gallery/examples/countryside-rise.webp" alt="Rising. A cottage lifts on its crease as a tree opens beside it."></a>
+  <a href="skills/papercraft/assets/gallery/examples/countryside-standing.webp"><img width="32%" src="skills/papercraft/assets/gallery/examples/countryside-standing.webp" alt="Standing. The cottages cast soft shadows on the page."></a>
+</p>
+
+*Flat, rising, standing.* [Watch the 3D template unfold](skills/papercraft/assets/gallery/examples/countryside.mp4)
+in four seconds with paper sounds. Follow the red roof beside the traveller. The wall turns on its bottom
+crease and the shadow grows across the page. [Try the three poses](skills/papercraft/references/gallery.md#the-template-fold).
 
 It teaches the method and carries the hard-won numbers from a shipped three.js pop-up game: what makes a frame read as
 a photographed paper model (matte paper, every print a small layered paper collage with contrasting accents, a thin
@@ -20,8 +31,8 @@ measure-and-critique loop.
 Your prompt and your references decide the world: its palette, ground, buildings, creatures and weather. References
 are one way to set the direction: a shot of a paper model can be the look target itself, while photos, sketches or a
 moodboard give the theme and the designs, which the agent rebuilds in paper. Everything can be made in code.
-The gallery pairs five worlds from the source game with their prompts. Sixteen more studies range from a
-reef and a space station to a figure sheet and a working paper interface. The agent designs the pieces for
+The gallery pairs each game world with its prompt. Sixteen more studies range from a
+reef and a space station to a figure sheet and a paper interface. The agent designs the pieces for
 each new brief. The kit supplies the paper, layered print, hinges, light, lens, walking and life.
 
 The same world renders in any frame: a 16:9 film, a 9:16 Reel, a square or 4:5 post, a 4K master, an ultrawide still
@@ -47,14 +58,21 @@ something paper:
 - "a forest shrine from this moodboard; generate a few concept frames first and let me pick one"
 - "an 8-second vertical Reel of a paper lighthouse town waking up at dawn"
 
-## See how a scene unfolds
+## Explore the gallery
 
 Open `skills/papercraft/assets/gallery/index.html` from a local copy. The album works offline.
-Use **Motion** to step through four poses or play a short film excerpt with sound. In **Worlds**, compare
-the play camera with a close-up. **Studies** shows materials, character parts, interiors and UI.
-Open **Index** to browse each collection, or use the left and right arrow keys to turn the page.
+Start in **Worlds** and compare the game camera with a close-up. **See the fold** opens the countryside
+template. Step through the poses or play the clip. Open **Index** to browse a collection or use the
+left and right arrow keys to turn the page.
 
-[![The local Papercraft album with the whale, four keyframes and playback controls](skills/papercraft/assets/gallery/range/paper-ui.jpg)](skills/papercraft/references/gallery.md)
+**Studies** includes the [railway rising from a drawing](skills/papercraft/assets/gallery/range/railway-rising.jpg)
+and [raised and pressed paper controls](skills/papercraft/assets/gallery/range/paper-ui.jpg).
+The [study notes](skills/papercraft/references/gallery.md#9-studies-beyond-the-game) explain how to translate
+each concept into working paper.
+
+**Motion** starts with the template fold. The [six advanced film examples](skills/papercraft/references/gallery.md#10-paper-in-motion)
+show nested folds, a match cut, a bridge opening under a train, telescoping layers, carried scenery and a
+camera passing through a watch. Each has four selected poses and a clip with sound.
 
 ## Working with your own media or a generator
 
@@ -95,8 +113,8 @@ skills/papercraft/
 |   |                        rises, camera, light over time and score) and popup-2d (Canvas 2D: a walking hero's world), each with
 |   |                        an example scene to replace; popup-3d/structures.html: the hinged structure types in
 |   |                        plain placeholders
-|   |-- gallery/             index.html (offline album), five worlds from the source game, range/ (14 direction
-|   |                        frames and two captures), motion/ (six four-frame strips and short clips with sound)
+|   |-- gallery/             index.html (offline album), five worlds from the source game, range/ (16 concepts),
+|   |                        examples/ (template fold, viaduct and album), motion/ (six film strips and clips)
 |   `-- lights.json          light presets by light condition (key, fill, shadow colour, haze)
 `-- scripts/                 capture.py (headless frames and colour-checked MP4s at any format size, timeline=,
                              time= stills of a film, --audio mix, --loop, --verify-frames, walks, build report),

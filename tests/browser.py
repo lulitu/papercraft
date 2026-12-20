@@ -10,7 +10,7 @@ H.mixMood, lights its lamps and panes, shows an image card's own back, and a tim
 MP4 with sound has the level it reports. Needs what capture.py needs (Python, Playwright, Chrome, ffmpeg) plus numpy
 and Pillow. About three minutes.
 """
-import argparse, json, os, re, runpy, shutil, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, re, runpy, shutil, subprocess, sys, tempfile, time
 from fractions import Fraction
 from pathlib import Path
 
@@ -95,28 +95,67 @@ def check_loading(browser, tmp, check):
 def check_gallery(browser, check):
     """The album must work from a local copy, including all stills and clips."""
     gallery = Path(ASSETS, 'gallery')
+    # A same-name replacement kept every link working but lost two distinct lessons in 0.8.0.
+    # Preserve the original studies from 30e9aaf alongside captures with their own filenames.
+    originals = {
+        'railway-rising': 'b3d500c7f0a11ba6fe72e278ae717f1f6ac0fe1ffff6f60108b336d6970d5a73',
+        'paper-ui': '00a0ec563c038b60b1902ddc8651661b6b153f4366461269d37415e3b34f128c',
+    }
+    captures = ('railway-viaduct', 'album-interface')
+    for name, digest in originals.items():
+        asset = gallery / 'range' / (name + '.jpg')
+        check(asset.is_file() and hashlib.sha256(asset.read_bytes()).hexdigest() == digest, f'original study: {name}')
     page = browser.new_page(viewport={'width': 1280, 'height': 720}, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('request', lambda req: errors.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
     page.goto((gallery / 'index.html').as_uri())
     page.set_default_timeout(8000)
+
+    def current_view():
+        return page.locator('#still img').evaluate('img => img.src')
+
+    forest = (gallery / 'pine-forest.jpg').as_uri()
+    check(current_view() == forest and page.is_visible('nav [data-set=worlds][aria-current=page]'),
+          'album opens on the game at play distance')
+    page.click('#fold')
+    page.wait_for_selector('body[data-set=motion] #keys button')
+    poses = []
+    for button in page.locator('#keys button').all():
+        button.click()
+        poses.append(current_view())
+    check(poses == [(gallery / 'examples' / f'countryside-{p}.webp').as_uri() for p in ('flat', 'rise', 'standing')],
+          'the template fold shows the three poses in order')
+    page.click('.brand')
+    page.wait_for_selector('body[data-set=worlds]')
+    check(current_view() == forest, 'home returns to the first game world')
     files = list(gallery.rglob('*.jpg')) + list(gallery.rglob('*.webp')) + list(gallery.rglob('*.mp4'))
     visited = set()
-    for section in ('motion', 'worlds', 'studies'):
+    for section in ('worlds', 'studies', 'motion'):
         page.click(f'nav [data-set="{section}"]')
         page.wait_for_selector(f'body[data-set="{section}"]')
         page.click('#browse')
         entries = page.locator('#list a').evaluate_all('links => links.map(a => [a.href, a.textContent])')
         page.keyboard.press('Escape')
         check(len(entries) > 0 and not page.is_visible('dialog'), f'{section} index opens and closes')
+        if section == 'studies':
+            ids = {url.rsplit('/', 1)[-1] for url, _ in entries}
+            check(ids.issuperset([*originals, *captures]), 'both studies and both working examples are indexed')
         for url, title in entries:
             page.goto(url)
             page.get_by_role('heading', name=title, exact=True).wait_for()
+            if section == 'studies':
+                name = url.rsplit('/', 1)[-1]
+                if name in originals or name in captures:
+                    folder = 'range' if name in originals else 'examples'
+                    check(current_view() == (gallery / folder / (name + '.jpg')).as_uri(), f'study link: {name}')
             if section == 'motion':
                 page.click('#play')
                 page.wait_for_function("() => document.querySelector('video:not([hidden])')?.currentTime > 0")
                 visited.add(page.locator('video').evaluate('v => v.currentSrc'))
+                aspect_error = page.locator('video').evaluate(
+                    'v => Math.abs(v.videoWidth / v.videoHeight - v.clientWidth / v.clientHeight)')
+                check(aspect_error < 0.02, f'video fits the mount: {title}')
                 page.click('#play')
             else:
                 assert not page.is_visible('#play'), url

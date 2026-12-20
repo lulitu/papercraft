@@ -21,7 +21,7 @@
     <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
     <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
     <header>
-      <a class="brand" href="#motion/atlas" aria-label="Papercraft home">
+      <a class="brand" href="#worlds/pine-forest" aria-label="Papercraft home">
         <svg viewBox="0 0 76 58" aria-hidden="true" stroke="#573927" stroke-linejoin="round" stroke-width="1.15">
           <path fill="#d18c2d" d="M35 31 45 2 58 25 70 17 75 24 68 22 56 43Z"/>
           <path fill="#993523" d="M35 31 45 2 48 35 56 43 29 49Z"/>
@@ -35,9 +35,9 @@
         Papercraft
       </a>
       <nav aria-label="Collections">
-        <a href="#motion" data-set="motion">Motion</a>
         <a href="#worlds" data-set="worlds">Worlds</a>
         <a href="#studies" data-set="studies">Studies</a>
+        <a href="#motion" data-set="motion">Motion</a>
       </nav>
       <button id="browse" class="plain" aria-haspopup="dialog">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"/></svg>
@@ -65,7 +65,10 @@
         <p id="notes"></p>
         <div id="keys" role="group" aria-label="Choose a view"></div>
         <div class="actions">
-          <button id="play">
+          <a id="fold" href="#motion/countryside" class="plain" hidden>
+            See the fold<svg aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <button id="play" hidden>
             <svg aria-hidden="true" viewBox="0 0 20 20"><path id="glyph" fill="currentColor" d="M4 2 18 10 4 18Z"/></svg>
             <span id="verb">Play clip</span><span id="length"></span>
           </button>

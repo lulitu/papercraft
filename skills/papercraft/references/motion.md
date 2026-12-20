@@ -555,9 +555,9 @@ scene held for six seconds. Viewers read it as slow motion. Moving with the subj
   and `maxBlur` for each shot so the subject AND the shot's landmark are sharp together, keep `ctx.setFocus` on the
   subject, and compare `focusHeight` with the target's (`measure.py --target`): a film whose landmarks sat in the
   blur measured 0.56 against its key frame's 0.72.
-- **Pace and life.** On a 2 fps contact sheet, read the action with the sound off. Can you tell what changes and
-  why the camera follows it? A hold can give a reveal time to land. If nothing changes for 2-3 seconds, decide
-  what the audience is waiting for. Let the world's own life support the action (section 12).
+- **Pace and life.** Hold for 2-3 s at most. Keep the world's own life moving around the subject (section 12).
+  Read the action with the sound off on a 2 fps contact sheet. No two neighbours should look alike. Look for
+  movement you can follow in the subject, camera or surroundings.
 - **Light that changes.** `H.mixMood(a, b, k)` applies mood `a` blended `k` (0..1) of the way to mood `b` (names in
   `moods`, `'day'` for the light the world was built with, or mood objects): key, fill, sky, shadow colour, lit
   panes, lamps, haze and grade together, colours mixed in linear light. Call it from the controller or a step hook
@@ -566,8 +566,8 @@ scene held for six seconds. Viewers read it as slow motion. Moving with the subj
   contact and release around a reveal as well as the still. Use [video review](formats.md#7-video-export) for
   the final encode, including any [supplied or generated shots](media-generation.md).
 
-**Paper that opens on paper.** For a longer journey, give each mechanism a job in the story. Plan the quiet
-print, the action that activates it, the new shape and where the eye goes next. Try the whole path first with
+**Paper that opens on paper.** When a film calls for a chain of reveals, give each mechanism a job in the story.
+Plan the quiet print, the action that activates it, the new shape and where the eye goes next. Try the path with
 plain shapes at the intended camera and tempo. Three useful moves from short films follow.
 
 1. **Build the next surface on the last one.** A train needs the next span of its
@@ -626,10 +626,11 @@ frames at 24 fps: rise upright f6-7, peak f7, first dip f9-10, still f25-26; fal
 3. At least 2 s of idle life: sway, drift, a walking figure, the world's own life (section 12).
 
 Rules from a batch of demo clips:
-- For a single reveal, let later shots open already risen and alive. In a chain of reveals, carry the earlier
-  folds forward and let the next construction open from them.
-- At most one camera move per shot: locked with drift, a slow truck beside the walking hero, or a slow pull-back
-  while the reveal grows at the frame edges. Glides between framings take ~0.9 s.
+- Reveal once by default. Start the first shot flat and let later shots open already risen and alive.
+  When the story calls for successive reveals, carry the earlier folds forward and open the next construction
+  from them. A travelling game follows the player's progress across the printed page (`worlds.md`).
+- Choose one camera move per shot unless the brief asks for a locked frame. Truck beside the walking hero or
+  pull back while the reveal grows at the frame edges. Glides between framings take ~0.9 s.
 - Overlays and edit graphics slide or fold in like paper; a slow scale-up of cards was rejected as "slow and bad
   looking".
 - Hook clips 3-4 s, longer clips 5-8 s. Clips that will be joined in an edit: capture them with world sound but
